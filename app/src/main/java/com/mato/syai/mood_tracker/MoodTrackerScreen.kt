@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import coil.compose.AsyncImage
 import androidx.navigation.compose.composable
 import android.app.Application
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -47,7 +46,6 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.mato.syai.R
 import com.mato.syai.ui.theme.PurpleDark
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -261,9 +259,8 @@ fun HistoryScreen(viewModel: MoodViewModel, onBack: () -> Unit) {
         ) {
             if (entry != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AsyncImage(
-                        model = entry.moodRes,
-                        contentDescription = "Mood",
+                    MoodPreview(
+                        storageId = entry.moodRes,
                         modifier = Modifier.size(48.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -450,9 +447,8 @@ fun CalendarView(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(text = "${date.dayOfMonth}", style = MaterialTheme.typography.bodySmall)
                         if (moodEntry != null) {
-                            AsyncImage(
-                                model = moodEntry.moodRes,
-                                contentDescription = null,
+                            MoodPreview(
+                                storageId = moodEntry.moodRes,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -469,17 +465,16 @@ fun MoodBurstEffect(show: Boolean, moodRes: Int?, onComplete: () -> Unit) {
     if (!show) return
 
     val particleCount = 25
-    val moodColor = when (moodRes) {
-        R.drawable.happy -> PurpleDark
-        R.drawable.sad -> LightPurple
-        R.drawable.angry -> Color.Red
-        R.drawable.love -> Color.Magenta
-        R.drawable.sleep -> Color.Cyan
-        R.drawable.party -> Color.Green
-        R.drawable.cry -> Color.Blue
-        R.drawable.kissy -> LightPurple
-        R.drawable.love -> Color.Red
-        R.drawable.wink -> Color.Blue
+    val moodColor = when (moodRes?.let(Mood::fromStorageId)) {
+        Mood.Happy -> PurpleDark
+        Mood.Sad -> LightPurple
+        Mood.Angry -> Color.Red
+        Mood.Love -> Color.Magenta
+        Mood.Sleep -> Color.Cyan
+        Mood.Party -> Color.Green
+        Mood.Cry -> Color.Blue
+        Mood.Kissy -> LightPurple
+        Mood.Wink -> Color.Blue
         else -> PurpleDark
     }
 

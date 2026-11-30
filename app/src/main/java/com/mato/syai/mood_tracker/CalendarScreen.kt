@@ -204,37 +204,16 @@
 package com.mato.syai.mood_tracker
 
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
-import coil.decode.ImageDecoderDecoder
-import coil.decode.GifDecoder
-import coil.request.ImageRequest
-import coil.ImageLoader
-import android.os.Build
 
 @Composable
 fun AnimatedMoodZoomImage(moodRes: Int, onAnimationEnd: () -> Unit) {
-    val context = LocalContext.current
-
-    val imageLoader = remember {
-        ImageLoader.Builder(context).components {
-            if (Build.VERSION.SDK_INT >= 28) {
-                add(ImageDecoderDecoder.Factory())
-            } else {
-                add(GifDecoder.Factory())
-            }
-        }.build()
-    }
-
     val scaleAnim = remember { Animatable(0.5f) }
     val alphaAnim = remember { Animatable(0.1f) }
 
@@ -250,15 +229,9 @@ fun AnimatedMoodZoomImage(moodRes: Int, onAnimationEnd: () -> Unit) {
             .padding(top = 60.dp),
         contentAlignment = Alignment.TopCenter
     ) {
-        Image(
-            painter = rememberAsyncImagePainter(
-                model = ImageRequest.Builder(context)
-                    .data(moodRes)
-                    .build(),
-                imageLoader = imageLoader
-            ),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
+        val mood = Mood.fromStorageId(moodRes) ?: return@Box
+        MoodAnimation(
+            mood = mood,
             modifier = Modifier
                 .size(200.dp)
                 .scale(scaleAnim.value)

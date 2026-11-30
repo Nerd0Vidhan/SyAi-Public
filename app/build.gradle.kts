@@ -125,9 +125,6 @@ dependencies {
     // Generative AI
     implementation(libs.generativeai)
 
-    // Rive
-    implementation(libs.rive.android)
-
     // Room
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
@@ -141,7 +138,6 @@ dependencies {
 
     // Coil (Image loading)
     implementation(libs.coil.compose)
-    implementation(libs.coil.gif)
 
     // Accompanist
     implementation(libs.accompanist.permissions)
@@ -184,8 +180,6 @@ dependencies {
     implementation("com.google.protobuf:protobuf-javalite:3.25.1")
     implementation("com.google.protobuf:protobuf-kotlin-lite:3.25.1")
     implementation("androidx.datastore:datastore:1.1.1")
-    implementation("io.coil-kt:coil-compose:2.6.0")
-    implementation("com.airbnb.android:lottie:6.7.1")
     implementation("com.airbnb.android:lottie-compose:6.7.1")
 
 }

@@ -64,7 +64,7 @@ fun MoodGridScreen(viewModel: MoodViewModel, onHistoryClick: () -> Unit) {
                 }
             )
 
-            MoodGifGrid(
+            MoodGrid(
                 selectedMoodRes = selectedMoodRes,
                 onMoodSelected = { moodRes ->
                     selectedMoodRes = moodRes

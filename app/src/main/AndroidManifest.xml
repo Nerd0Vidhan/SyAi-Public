@@ -51,13 +51,12 @@
 
         <provider
             android:name="androidx.startup.InitializationProvider"
-            android:authorities="com.mato.syai.androidx-startup"
-            android:exported="true"
-            tools:replace="android:exported"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="app.rive.runtime.kotlin.RiveInitializer"
-                android:value="androidx.startup" />
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove" />
         </provider>
 
         <service
