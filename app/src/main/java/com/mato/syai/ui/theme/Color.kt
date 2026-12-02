@@ -16,6 +16,7 @@ val AuraPurple = Color(0xFF3F2A7A)
 
 //Dynamic Color
 
+/*
 //Light Theme
 val primaryLight = Color(0xFFE7D9FF)
 val onPrimaryLight = Color(0xFF0D0127)
@@ -136,6 +137,8 @@ val surfaceContainerHighestLightHighContrast = Color(0xFFC5C6CD)
 
 
 
+*/
+
 //Dark mode
 val primaryDark = Color(0xFF0D0127)
 val onPrimaryDark = Color(0xFFE7D9FF)
@@ -175,6 +178,7 @@ val surfaceContainerHighestDark = Color(0xFF33353A)
 
 
 
+/*
 //Dark Medium Contrast -- not needed for now
 val primaryDarkMediumContrast = Color(0xFF0D0127)
 val onPrimaryDarkMediumContrast = Color(0xFF002551)
@@ -250,4 +254,4 @@ val surfaceContainerLowDarkHighContrast = Color(0xFF1D2024)
 val surfaceContainerDarkHighContrast = Color(0xFF2E3036)
 val surfaceContainerHighDarkHighContrast = Color(0xFF393B41)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF45474C)
-
+*/

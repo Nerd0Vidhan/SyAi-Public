@@ -1,3 +1,4 @@
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -192,7 +193,7 @@ fun FinanceTracker(viewModel: FinanceViewModel) {
         }
 
         Spacer(Modifier.height(20.dp))
-        LazyColumn {
+        LazyColumn(contentPadding = PaddingValues(bottom = bottomBarSpace())) {
             items(transactions) { txn ->
                 Card(Modifier
                     .fillMaxWidth()

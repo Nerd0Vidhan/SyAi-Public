@@ -17,12 +17,13 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.mato.syai.R
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SplashScreen(onSplashFinished: () -> Unit) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash_anim))
     LaunchedEffect(Unit) {
-        delay(2_000)
+        delay(2_000.milliseconds)
         onSplashFinished()
     }
 

@@ -1,5 +1,6 @@
 package com.mato.syai.note.ui.home
 
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -61,6 +62,7 @@ fun NotesHomeScreen(
     viewModel: NotesHomeViewModel = hiltViewModel(),
     onNoteClick: (Long) -> Unit
 ) {
+    val barSpace = bottomBarSpace()
     val notes by viewModel.notes.collectAsState()
     val folders by viewModel.folders.collectAsState()
     val selectedFolder by viewModel.selectedFolder.collectAsState()
@@ -139,7 +141,7 @@ fun NotesHomeScreen(
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 24.dp),
+                        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = barSpace + 88.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(notes) { note ->
@@ -151,7 +153,6 @@ fun NotesHomeScreen(
                                 onEditMeta = { noteToEditMeta = note }
                             )
                         }
-                        item { Spacer(modifier = Modifier.height(100.dp)) }
                     }
                 }
                 if (noteToEditMeta != null) {
@@ -175,7 +176,7 @@ fun NotesHomeScreen(
             shape = RoundedCornerShape(30.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 120.dp, end = 24.dp)
+                .padding(bottom = barSpace + 16.dp, end = 24.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.Add,

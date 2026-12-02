@@ -40,7 +40,8 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -89,7 +90,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx.android)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
 
@@ -116,7 +116,6 @@ dependencies {
     // Navigation
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.navigation.compose.android)
 
     // LiveData
     implementation(libs.androidx.lifecycle.livedata.ktx)
@@ -162,7 +161,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.ui.test.manifest)
 
 
     implementation(libs.kotlinx.coroutines.jdk8)
@@ -170,9 +168,7 @@ dependencies {
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)
     implementation (libs.play.services.auth)
-    implementation (libs.glide)
     implementation(platform("com.google.firebase:firebase-bom:33.2.0"))
-    implementation("com.google.android.gms:play-services-auth:21.1.1")
     implementation("com.google.dagger:hilt-android:2.57.2")
     ksp("com.google.dagger:hilt-compiler:2.57.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")

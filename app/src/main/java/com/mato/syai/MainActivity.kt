@@ -8,18 +8,14 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.mato.syai.presentation.navigation.AppNavGraph
 import com.mato.syai.presentation.settings.ThemeMode
-import com.mato.syai.presentation.theme.ThemeViewModel
 import com.mato.syai.ui.theme.AppTheme
 import com.mato.syai.utils.GlobalSnackbarState
 import com.mato.syai.utils.LocalGlobalSnackbar
@@ -39,19 +35,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent {
             val context = LocalContext.current
-            val themeViewModel: ThemeViewModel = hiltViewModel()
-
-            val themeState by themeViewModel.themeState.collectAsState()
-
-            val systemDark = isSystemInDarkTheme()
-            val darkTheme = when (themeState.themeMode) {
-                ThemeMode.SYSTEM -> systemDark
-                ThemeMode.DARK -> true
-                ThemeMode.LIGHT -> false
-            }
             LaunchedEffect(Unit) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     if (!Environment.isExternalStorageManager()) {
@@ -62,10 +51,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            AppTheme(
-                darkTheme = darkTheme,
-                dynamicColor = themeState.dynamicColor
-            ) {
+            AppTheme {
                 val navController = rememberNavController()
                 val globalSnackbarState = remember { GlobalSnackbarState() }
 

@@ -1,6 +1,9 @@
 package com.mato.syai.mood_tracker
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -34,7 +37,9 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.navigation
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Dao
@@ -108,18 +113,25 @@ class MoodViewModel(application: Application) : AndroidViewModel(application) {
 // --- Screens + UI ---
 
 @Composable
-fun MoodTrackerApp(viewModel: MoodViewModel = viewModel(factory = ViewModelProvider.AndroidViewModelFactory(LocalContext.current.applicationContext as Application))) {
+fun MoodTrackerApp() {
     val navController = rememberNavController()
+    NavHost(navController, startDestination = "mood_tracker") {
+        moodTrackerGraph(navController)
+    }
+}
 
-    NavHost(navController = navController, startDestination = "mood_grid") {
-        composable("mood_grid") {
+internal fun NavGraphBuilder.moodTrackerGraph(navController: NavHostController) {
+    navigation(startDestination = "mood_grid", route = "mood_tracker") {
+        composable("mood_grid") { entry ->
+            val owner = remember(entry) { navController.getBackStackEntry("mood_tracker") }
             MoodGridScreen(
-                viewModel = viewModel,
-                onHistoryClick = { navController.navigate("history") }
+                viewModel = viewModel(viewModelStoreOwner = owner),
+                onHistoryClick = { navController.navigate("history") { launchSingleTop = true } }
             )
         }
-        composable("history") {
-            HistoryScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+        composable("history") { entry ->
+            val owner = remember(entry) { navController.getBackStackEntry("mood_tracker") }
+            HistoryScreen(viewModel = viewModel(viewModelStoreOwner = owner), onBack = { navController.popBackStack() })
         }
     }
 }
@@ -230,7 +242,7 @@ fun HistoryScreen(viewModel: MoodViewModel, onBack: () -> Unit) {
     var journalText by remember { mutableStateOf(entry?.journal ?: "") }
     val isEditable = selectedDate == today
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomBarSpace())) {
         TopAppBar(
             title = { Text("Mood History") },
             navigationIcon = {

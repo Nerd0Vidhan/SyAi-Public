@@ -1,8 +1,8 @@
 package com.mato.syai.presentation.main
 
+import com.mato.syai.presentation.bottomnavigation.LocalBottomBarVisible
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +39,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mato.syai.presentation.bottomnavigation.BottomFabGroup
 import com.mato.syai.R
-import com.mato.syai.presentation.navigation.BottomNavigationGraph
+import com.mato.syai.presentation.navigation.HomeNavGraph
+import com.mato.syai.presentation.navigation.HomeTab
+import com.mato.syai.presentation.navigation.homeTab
 import com.mato.syai.ui.theme.BrownLight
 import com.mato.syai.ui.theme.PurpleDark
 
@@ -50,28 +50,26 @@ fun HomeScreen(
     parentNavController: NavController
 ) {
     val bottomNavController = rememberNavController()
+    val entry by bottomNavController.currentBackStackEntryAsState()
+    val showBottomBar = entry?.destination?.homeTab() != null
 
     Scaffold(
         topBar = {
             HomeTopBar(bottomNavController,parentNavController)
         },
-        containerColor = Color.Transparent
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
-
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()) // This handles the TopBar offset
-        ) {
-            // 1. The Main Content
-            BottomNavigationGraph(
-                navController = bottomNavController,
-                parentNavController = parentNavController,
-                paddingValues = PaddingValues(bottom = 0.dp) // Leave space for the bar
-            )
-
-            // 2. The Bottom UI (Bar + FABs + Overlay)
-            // This stays on top of the NavGraph
-            BottomFabGroup(navController = bottomNavController,parentNavController = parentNavController)
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            CompositionLocalProvider(LocalBottomBarVisible provides showBottomBar) {
+                HomeNavGraph(
+                    navController = bottomNavController,
+                    onOpenNote = { parentNavController.navigate("note_editor_flow/$it") },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            if (showBottomBar) {
+                BottomFabGroup(navController = bottomNavController, parentNavController = parentNavController)
+            }
         }
     }
 }
@@ -87,13 +85,20 @@ fun HomeTopBar(
     val currentRoute = navBackStackEntry?.destination?.route
     var expanded by remember { mutableStateOf(false) }
 
+    // Mood selection and history provide their own app bars.
+    if (currentRoute == "mood_grid" || currentRoute == "history") return
+
     val title = when (currentRoute) {
-        "dashboard" -> "Notes"
-        "mood_tracker" -> "Mood Tracker"
         "finance" -> "Finance"
-        "notes" -> "Notes"
-        "remainder"->  "Reminders & Alarms"
-        else -> "Home"
+        "remainder" -> "Reminders & Alarms"
+        "tasks_manager" -> "Tasks"
+        "voice_assistant" -> "Voice Assistant"
+        "digital_wellbeing" -> "Digital Wellbeing"
+        "step_counter" -> "Step Counter"
+        "speech_to_voice" -> "Speech to Voice"
+        "water_tracker" -> "Water Tracker"
+        "prompt_box" -> "Prompt Box"
+        else -> (navBackStackEntry?.destination?.homeTab() ?: HomeTab.Dashboard).label
     }
 
     TopAppBar(
@@ -107,18 +112,6 @@ fun HomeTopBar(
         },
         colors = TopAppBarDefaults.topAppBarColors(PurpleDark),
         actions = {
-
-            if(currentRoute.equals("dashboard")){
-                IconButton(onClick = { }) {
-                    Icon(Icons.Default.PictureAsPdf, null)
-                }
-            }
-
-            if(currentRoute.equals("dashboard")){
-                IconButton(onClick = { }) {
-                    Icon(Icons.Default.Search, null)
-                }
-            }
 
             IconButton(onClick = { expanded = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = "Menu")

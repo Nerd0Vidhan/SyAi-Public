@@ -1,97 +1,60 @@
 package com.mato.syai.presentation.bottomnavigation
 
 import androidx.compose.foundation.background
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessAlarms
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Note
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.mato.syai.R
+import com.mato.syai.presentation.navigation.HomeTab
+import com.mato.syai.presentation.navigation.homeTab
+import com.mato.syai.presentation.navigation.selectTab
 
 @Composable
 fun CustomBottomNavigation(navController: NavController) {
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(80.dp)
-            .clip(
-                BottomBarCutoutShape()
-            )
-            .background(Color(0xFF5B4EA1)) // IMPORTANT
+    val entry by navController.currentBackStackEntryAsState()
+    val selected = entry?.destination?.homeTab() ?: HomeTab.Dashboard
+    Row(
+        modifier = Modifier.fillMaxWidth().height(BottomBarHeight)
+            .clip(BottomBarCutoutShape()).background(Color(0xFF5B4EA1))
+            .selectableGroup().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            // ---- LEFT SIDE (2 icons) ----
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+        HomeTab.entries.forEach { tab ->
+            if (tab == HomeTab.Tools) Spacer(Modifier.width(64.dp))
+            val active = tab == selected
+            Box(
+                modifier = Modifier.weight(1f).height(56.dp).clip(CircleShape)
+                    .selectable(active, role = Role.Tab) { navController.selectTab(tab) },
+                contentAlignment = Alignment.Center
             ) {
-                IconButton(onClick = { navController.navigate("notes_list") }) {
-                    Icon(
-                        imageVector = Icons.Default.Home,
-                        contentDescription = "Dashboard",
-                        tint = Color.White
-                    )
-                }
-
-                IconButton(onClick = { navController.navigate("mood_tracker") }) {
-                    Icon(
-                        imageVector = Icons.Default.EmojiEmotions,
-                        contentDescription = "Mood Tracker",
-                        tint = Color.White
-                    )
-                }
-            }
-
-            // ---- SPACE FOR FAB CUTOUT ----
-            Spacer(modifier = Modifier.weight(1f))
-
-            // ---- RIGHT SIDE (2 icons) ----
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { navController.navigate("tools") }) {
-                    Icon(
-                        imageVector = Icons.Default.Build,
-                        contentDescription = "Tools",
-                        tint = Color.White
-                    )
-                }
-
-                IconButton(onClick = { navController.navigate("remainder") }) {
-                    Icon(
-                        imageVector = Icons.Default.AccessAlarms,
-                        contentDescription = "Alarm",
-                        tint = Color.White
-                    )
+                Box(
+                    modifier = Modifier.size(44.dp).then(
+                        if (active) Modifier.background(Color.White.copy(alpha = 0.18f), CircleShape) else Modifier
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when (tab) {
+                        HomeTab.Dashboard -> Icon(Icons.Default.Home, tab.label, tint = Color.White)
+                        HomeTab.Tools -> Icon(Icons.Default.Build, tab.label, tint = Color.White)
+                        HomeTab.Notes -> Icon(painterResource(R.drawable.ic_tab_notes), tab.label, tint = Color.White)
+                        HomeTab.Ai -> Icon(painterResource(R.drawable.ic_tab_ai), tab.label, tint = Color.White)
+                    }
                 }
             }
         }

@@ -55,7 +55,7 @@ fun BottomFabGroup(navController: NavController,parentNavController: NavControll
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(bottom = 16.dp),
+                .padding(bottom = BottomBarMargin),
             contentAlignment = Alignment.BottomCenter
         ) {
 

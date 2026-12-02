@@ -1,5 +1,6 @@
 package com.mato.syai.task_management
 
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -144,7 +145,7 @@ fun TaskManagementScreen(viewModel: TaskViewModel = viewModel()) {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(modifier = Modifier.padding(bottom = bottomBarSpace()), onClick = { showAddDialog = true }) {
                 Icon(Icons.Default.Add, "Add Task")
             }
         }
@@ -165,7 +166,7 @@ fun TaskManagementScreen(viewModel: TaskViewModel = viewModel()) {
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomBarSpace() + 80.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(filteredTasks, key = { it.id }) { task ->

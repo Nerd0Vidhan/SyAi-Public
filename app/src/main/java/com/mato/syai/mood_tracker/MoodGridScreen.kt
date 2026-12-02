@@ -1,5 +1,7 @@
 package com.mato.syai.mood_tracker
 
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -93,7 +95,7 @@ fun MoodGridScreen(viewModel: MoodViewModel, onHistoryClick: () -> Unit) {
         if (showJournalBox) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize().padding(bottom = bottomBarSpace()),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 JournalInputBox(

@@ -19,3 +19,22 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Gson reads these fields reflectively. Their names are part of the saved-note
+# format or the server's JSON contract. Constructors supply model defaults.
+-keep class com.mato.syai.note.domain.local.model.* {
+    <fields>;
+    <init>();
+}
+-keep class com.mato.syai.note.ai.image.LocalImageGeneration*Request {
+    <fields>;
+    <init>();
+}
+-keep class com.mato.syai.note.ai.image.LocalImageGeneration*Response {
+    <fields>;
+    <init>();
+}
+-keep class com.mato.syai.data.remote.model.* {
+    <fields>;
+    <init>();
+}

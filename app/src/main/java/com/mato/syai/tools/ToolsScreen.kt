@@ -1,5 +1,6 @@
 package com.mato.syai.tools
 
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.mato.syai.R
 import com.mato.syai.ui.theme.BrownLight
 
@@ -56,7 +56,7 @@ val tools = listOf(
 
 
 @Composable
-fun ToolsScreen(navController: NavController) {
+fun ToolsScreen(onOpenTool: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize(),
@@ -66,7 +66,7 @@ fun ToolsScreen(navController: NavController) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomBarSpace()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -84,15 +84,7 @@ fun ToolsScreen(navController: NavController) {
                                 color = Color.Black // custom ripple color
                             ),
                         ) {
-//                            if ( tool.route=="step_counter"){
-//
-//                            }
-                            // Avoid duplicate pushes by checking current route
-                            val currentRoute = navController.currentDestination?.route
-
-                            if (currentRoute != tool.route) {
-                                navController.navigate(tool.route)
-                            }
+                            onOpenTool(tool.route)
                         },
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(6.dp)

@@ -1,5 +1,6 @@
 package com.mato.syai.remainder
 
+import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -91,7 +92,7 @@ fun ReminderAlarmScreen() {
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = 16.dp,
-                    bottom = 100.dp   // your custom offset
+                    bottom = bottomBarSpace() + 8.dp
                 )
         ) {
             Icon(Icons.Default.Add, contentDescription = "Add Reminder")
@@ -157,7 +158,7 @@ fun ReminderList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomBarSpace() + 80.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(reminders, key = { it.id }) { reminder ->
