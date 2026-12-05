@@ -96,7 +96,7 @@ fun CustomUndoSnackbar(
                 .padding(16.dp)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF323232)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.inverseSurface),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Column {
@@ -109,13 +109,13 @@ fun CustomUndoSnackbar(
                 ) {
                     Text(
                         text = state.message,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
                         fontSize = 14.sp
                     )
                     TextButton(onClick = { state.actionClicked() }) {
                         Text(
                             text = state.actionLabel,
-                            color = MaterialTheme.colorScheme.primaryContainer, // typical snackbar action color
+                            color = MaterialTheme.colorScheme.inversePrimary, // typical snackbar action color
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -123,7 +123,7 @@ fun CustomUndoSnackbar(
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier.fillMaxWidth().height(2.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = MaterialTheme.colorScheme.inversePrimary,
                     trackColor = Color.Transparent
                 )
             }

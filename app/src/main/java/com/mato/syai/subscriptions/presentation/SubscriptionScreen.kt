@@ -20,20 +20,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import com.mato.syai.profile.AccentPink
-import com.mato.syai.profile.AccentViolet
-import com.mato.syai.profile.GlassBorder
-import com.mato.syai.profile.GlassCard
-import com.mato.syai.profile.TextPrimary
-import com.mato.syai.profile.TextSecondary
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 import com.mato.syai.profile.BlobBackground
-import com.mato.syai.profile.DeepPurpleBg
 
 // ─── Re-use colors from ProfileScreen ──────────────────────────────────────────
-// DeepPurpleBg, GlassCard, GlassBorder, AccentViolet, AccentCyan, AccentPink,
-// TextPrimary, TextSecondary  — all defined in ProfileScreen.kt
 
 // ─── Plan data model ────────────────────────────────────────────────────────────
 enum class Plan { FREE, PREMIUM, SUPER }
@@ -51,7 +42,8 @@ data class PlanInfo(
     val badge: String? = null
 )
 
-val plans = listOf(
+private val plans: List<PlanInfo>
+    @Composable get() = listOf(
     PlanInfo(
         plan = Plan.FREE,
         name = "Free",
@@ -64,8 +56,8 @@ val plans = listOf(
             "1 device sync",
             "Community support"
         ),
-        gradient = listOf(Color(0xFF2A2A3E), Color(0xFF1E1E30)),
-        accentColor = Color(0xFF9E9E9E),
+        gradient = listOf(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.surfaceContainerHighest),
+        accentColor = MaterialTheme.colorScheme.secondary,
         icon = Icons.Outlined.StarOutline,
         badge = null
     ),
@@ -82,8 +74,8 @@ val plans = listOf(
             "Cloud backup",
             "Priority support"
         ),
-        gradient = listOf(Color(0xFF4A1D96), Color(0xFF7C3AED)),
-        accentColor = AccentViolet,
+        gradient = listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh),
+        accentColor = MaterialTheme.colorScheme.primary,
         icon = Icons.Filled.Star,
         badge = "POPULAR"
     ),
@@ -101,8 +93,8 @@ val plans = listOf(
             "Custom themes",
             "Dedicated support"
         ),
-        gradient = listOf(Color(0xFF831843), Color(0xFFBE185D)),
-        accentColor = AccentPink,
+        gradient = listOf(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh),
+        accentColor = MaterialTheme.colorScheme.tertiary,
         icon = Icons.Filled.AutoAwesome,
         badge = "BEST VALUE"
     )
@@ -139,7 +131,7 @@ fun CurrentPlanBanner(current: Plan) {
                 .height(140.dp)
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.05f), Color.Transparent),
+                        colors = listOf(Color.Transparent, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), Color.Transparent),
                         start = Offset(shimmer * 800f, 0f),
                         end = Offset(shimmer * 800f + 300f, 400f)
                     )
@@ -152,42 +144,42 @@ fun CurrentPlanBanner(current: Plan) {
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.15f)),
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(info.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(info.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("Current Plan", color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp, letterSpacing = 1.sp)
-                    Text(info.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Current Plan", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), fontSize = 11.sp, letterSpacing = 1.sp)
+                    Text(info.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(info.price, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(info.period, color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                    Text(info.price, color = MaterialTheme.colorScheme.onSurface, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(info.period, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), fontSize = 12.sp)
                 }
             }
 
             Spacer(Modifier.height(16.dp))
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.15f), thickness = 0.8.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f), thickness = 0.8.dp)
 
             Spacer(Modifier.height(14.dp))
 
             // Renewal info
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(14.dp))
+                Icon(Icons.Outlined.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Renews on 10 May 2026", color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                Text("Renews on 10 May 2026", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White.copy(alpha = 0.18f))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text("ACTIVE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("ACTIVE", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 }
             }
         }
@@ -218,7 +210,7 @@ fun PlanCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(GlassCard)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(
                 1.5.dp,
                 Brush.linearGradient(
@@ -247,35 +239,35 @@ fun PlanCard(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.15f)),
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(info.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(info.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
             }
 
             Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(info.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(info.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     if (info.badge != null) {
                         Spacer(Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color.White.copy(alpha = 0.25f))
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
-                            Text(info.badge, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
+                            Text(info.badge, color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
                         }
                     }
                 }
-                Text(info.tagline, color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                Text(info.tagline, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), fontSize = 12.sp)
             }
 
             Column(horizontalAlignment = Alignment.End) {
-                Text(info.price, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text(info.period, color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+                Text(info.price, color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(info.period, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f), fontSize = 11.sp)
             }
         }
 
@@ -302,12 +294,12 @@ fun PlanCard(
                             Icon(Icons.Filled.Check, contentDescription = null, tint = info.accentColor, modifier = Modifier.size(12.dp))
                         }
                         Spacer(Modifier.width(10.dp))
-                        Text(feature, color = TextPrimary, fontSize = 13.sp)
+                        Text(feature, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                     }
                 }
 
                 Spacer(Modifier.height(16.dp))
-                HorizontalDivider(color = GlassBorder, thickness = 0.8.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.8.dp)
                 Spacer(Modifier.height(14.dp))
 
                 // Action buttons
@@ -338,15 +330,15 @@ fun PlanCard(
                                 .weight(1f)
                                 .height(44.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFFF1744).copy(alpha = 0.10f))
-                                .border(1.dp, Color(0xFFFF1744).copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.10f))
+                                .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
                                 .clickable { onCancel() },
                             contentAlignment = Alignment.Center
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Cancel, contentDescription = null, tint = Color(0xFFFF5252), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Outlined.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Cancel", color = Color(0xFFFF5252), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Cancel", color = MaterialTheme.colorScheme.error, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -362,11 +354,11 @@ fun PlanCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Upgrade, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Upgrade, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "Upgrade to ${info.name}",
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -385,9 +377,9 @@ fun PlanCard(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Tap to see features", color = TextSecondary, fontSize = 11.sp)
+                Text("Tap to see features", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
             }
         }
     }
@@ -398,18 +390,18 @@ fun PlanCard(
 fun CancelDialog(planName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1A1530),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(24.dp),
         icon = {
-            Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = Color(0xFFFF5252), modifier = Modifier.size(32.dp))
+            Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(32.dp))
         },
         title = {
-            Text("Cancel $planName?", color = TextPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("Cancel $planName?", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         },
         text = {
             Text(
                 "You'll lose access to all $planName features at the end of your billing cycle.",
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp
             )
@@ -418,24 +410,24 @@ fun CancelDialog(planName: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFFF1744).copy(alpha = 0.15f))
-                    .border(1.dp, Color(0xFFFF1744).copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.error.copy(alpha = 0.15f))
+                    .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
                     .clickable { onConfirm() }
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
-                Text("Yes, Cancel", color = Color(0xFFFF5252), fontWeight = FontWeight.SemiBold)
+                Text("Yes, Cancel", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(GlassCard)
-                    .border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                     .clickable { onDismiss() }
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
-                Text("Keep Plan", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Text("Keep Plan", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             }
         }
     )
@@ -445,18 +437,18 @@ fun CancelDialog(planName: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
 fun UpgradeDialog(info: PlanInfo, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1A1530),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(24.dp),
         icon = {
             Icon(info.icon, contentDescription = null, tint = info.accentColor, modifier = Modifier.size(32.dp))
         },
         title = {
-            Text("Upgrade to ${info.name}", color = TextPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("Upgrade to ${info.name}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         },
         text = {
             Text(
                 "You'll be charged ${info.price}${info.period}. Cancel anytime.",
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp
             )
@@ -469,19 +461,19 @@ fun UpgradeDialog(info: PlanInfo, onConfirm: () -> Unit, onDismiss: () -> Unit) 
                     .clickable { onConfirm() }
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
-                Text("Confirm Upgrade", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Confirm Upgrade", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(GlassCard)
-                    .border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                     .clickable { onDismiss() }
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
-                Text("Not Now", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Text("Not Now", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             }
         }
     )
@@ -496,9 +488,9 @@ fun SubscriptionScreen(onBack: () -> Unit = {}) {
     var showCancelDialog by remember { mutableStateOf(false) }
     var showUpgradeTarget by remember { mutableStateOf<Plan?>(null) }
 
-    Box(modifier = Modifier.fillMaxSize().background(DeepPurpleBg)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         BlobBackground()
-        Box(modifier = Modifier.fillMaxSize().background(DeepPurpleBg.copy(alpha = 0.58f)))
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.58f)))
 
         Column(modifier = Modifier.fillMaxSize()) {
             // ── Top Bar ──────────────────────────────────────────────────
@@ -514,18 +506,18 @@ fun SubscriptionScreen(onBack: () -> Unit = {}) {
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(GlassCard)
-                        .border(1.dp, GlassBorder, CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 ) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("Subscription", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Manage your plan", color = TextSecondary, fontSize = 12.sp)
+                    Text("Subscription", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Manage your plan", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
                 Spacer(Modifier.weight(1f))
-                Icon(Icons.Outlined.CreditCard, contentDescription = null, tint = AccentViolet, modifier = Modifier.size(24.dp))
+                Icon(Icons.Outlined.CreditCard, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             }
 
             // ── Content ──────────────────────────────────────────────────
@@ -545,9 +537,9 @@ fun SubscriptionScreen(onBack: () -> Unit = {}) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("All Plans", color = TextSecondary, fontSize = 12.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
+                    Text("All Plans", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(10.dp))
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = GlassBorder, thickness = 0.8.dp)
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.8.dp)
                 }
 
                 // Plan cards
@@ -567,12 +559,12 @@ fun SubscriptionScreen(onBack: () -> Unit = {}) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.Lock, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Payments secured by Razorpay", color = TextSecondary, fontSize = 11.sp)
+                        Text("Payments secured by Razorpay", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text("Cancel anytime · No hidden fees", color = TextSecondary.copy(alpha = 0.6f), fontSize = 10.sp)
+                    Text("Cancel anytime · No hidden fees", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), fontSize = 10.sp)
                 }
             }
         }

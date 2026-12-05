@@ -1,0 +1,20 @@
+<resources>
+    <item type="mipmap" name="syai_royal_eclipse_system">@mipmap/syai_royal_eclipse_light</item>
+    <item type="mipmap" name="syai_midnight_aurora_system">@mipmap/syai_midnight_aurora_light</item>
+    <item type="mipmap" name="syai_obsidian_champagne_system">@mipmap/syai_obsidian_champagne_light</item>
+    <item type="mipmap" name="syai_lavender_mist_system">@mipmap/syai_lavender_mist_light</item>
+    <item type="mipmap" name="syai_forest_sanctuary_system">@mipmap/syai_forest_sanctuary_light</item>
+    <item type="mipmap" name="syai_cosmic_ember_system">@mipmap/syai_cosmic_ember_light</item>
+    <color name="syai_cosmic_ember_dark">#4E3E61</color>
+    <color name="syai_cosmic_ember_light">#684995</color>
+    <color name="syai_forest_sanctuary_dark">#3E564A</color>
+    <color name="syai_forest_sanctuary_light">#37664B</color>
+    <color name="syai_lavender_mist_dark">#524767</color>
+    <color name="syai_lavender_mist_light">#6F4F9A</color>
+    <color name="syai_midnight_aurora_dark">#374668</color>
+    <color name="syai_midnight_aurora_light">#4056B2</color>
+    <color name="syai_obsidian_champagne_dark">#4D4842</color>
+    <color name="syai_obsidian_champagne_light">#765526</color>
+    <color name="syai_royal_eclipse_dark">#493E62</color>
+    <color name="syai_royal_eclipse_light">#62479A</color>
+</resources>

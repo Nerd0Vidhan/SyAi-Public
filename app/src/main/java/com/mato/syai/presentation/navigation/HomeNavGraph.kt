@@ -1,5 +1,7 @@
 package com.mato.syai.presentation.navigation
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import CuteAnimatedWaterTank
 import FinanceTrackerScreen
 import androidx.compose.foundation.layout.Box
@@ -46,9 +48,26 @@ internal fun NavController.selectTab(tab: HomeTab) {
 }
 
 @Composable
-internal fun HomeNavGraph(navController: NavHostController, onOpenNote: (Long) -> Unit, modifier: Modifier) {
-    NavHost(navController, startDestination = HomeTab.Dashboard.route, modifier = modifier) {
-        composable(HomeTab.Dashboard.route) { ComingSoonScreen() }
+internal fun HomeNavGraph(navController: NavHostController, onOpenNote: (Long) -> Unit, onNewNote: (Long, String?) -> Unit, modifier: Modifier) {
+    NavHost(
+        navController, startDestination = HomeTab.Dashboard.route, modifier = modifier,
+        enterTransition = { slideInHorizontally(tween(220)) { it / 12 } + fadeIn(tween(180)) },
+        exitTransition = { slideOutHorizontally(tween(180)) { -it / 12 } + fadeOut(tween(150)) },
+        popEnterTransition = { slideInHorizontally(tween(220)) { -it / 12 } + fadeIn(tween(180)) },
+        popExitTransition = { slideOutHorizontally(tween(180)) { it / 12 } + fadeOut(tween(150)) }
+    ) {
+        composable(HomeTab.Dashboard.route) {
+            com.mato.syai.dashboard.Dashboard(
+                onOpenModule = { route ->
+                    if (route == HomeTab.Notes.route) navController.selectTab(HomeTab.Notes)
+                    else {
+                        navController.selectTab(HomeTab.Tools)
+                        navController.navigate(route) { launchSingleTop = true }
+                    }
+                },
+                onNewNote = onNewNote
+            )
+        }
         notesGraph(onOpenNote)
         toolsGraph(navController)
         composable(HomeTab.Ai.route) { ComingSoonScreen() }
@@ -70,7 +89,7 @@ private fun NavGraphBuilder.toolsGraph(navController: NavHostController) {
         composable("prompt_box") { PromptUI() }
         composable("voice_assistant") { VoiceAssistantScreen(hiltViewModel()) }
         composable("water_tracker") { CuteAnimatedWaterTank() }
-        composable("digital_wellbeing") { ComingSoonScreen("Digital Wellbeing") }
+        composable("digital_wellbeing") { com.mato.syai.dashboard.ScreenTimeDetails() }
         composable("step_counter") { ComingSoonScreen("Step Counter") }
         composable("speech_to_voice") { ComingSoonScreen("Speech to Voice") }
     }

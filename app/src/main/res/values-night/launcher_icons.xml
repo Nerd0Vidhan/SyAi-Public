@@ -1,0 +1,8 @@
+<resources>
+    <item type="mipmap" name="syai_royal_eclipse_system">@mipmap/syai_royal_eclipse_dark</item>
+    <item type="mipmap" name="syai_midnight_aurora_system">@mipmap/syai_midnight_aurora_dark</item>
+    <item type="mipmap" name="syai_obsidian_champagne_system">@mipmap/syai_obsidian_champagne_dark</item>
+    <item type="mipmap" name="syai_lavender_mist_system">@mipmap/syai_lavender_mist_dark</item>
+    <item type="mipmap" name="syai_forest_sanctuary_system">@mipmap/syai_forest_sanctuary_dark</item>
+    <item type="mipmap" name="syai_cosmic_ember_system">@mipmap/syai_cosmic_ember_dark</item>
+</resources>

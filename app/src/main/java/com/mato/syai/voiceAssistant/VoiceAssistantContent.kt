@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -29,9 +28,9 @@ fun VoiceAssistantContent(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF0a0e27),
-                        Color(0xFF1a1a2e),
-                        Color(0xFF16213e)
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surfaceContainerLow,
+                        MaterialTheme.colorScheme.surface
                     )
                 )
             )
@@ -48,14 +47,14 @@ fun VoiceAssistantContent(
                 text = "SYAI",
                 fontSize = 56.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF00d4ff),
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
             Text(
                 text = "Always Listening Assistant",
                 fontSize = 16.sp,
-                color = Color(0xFF64748b),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 64.dp)
             )
 
@@ -68,19 +67,13 @@ fun VoiceAssistantContent(
                     .background(
                         when {
                             state.isWakeWordDetected ->
-                                Brush.radialGradient(
-                                    listOf(Color(0xFF00ff88), Color(0xFF00cc70))
-                                )
+                                Brush.radialGradient(listOf(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh))
 
                             state.isServiceRunning ->
-                                Brush.radialGradient(
-                                    listOf(Color(0xFF00d4ff), Color(0xFF0099cc))
-                                )
+                                Brush.radialGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh))
 
                             else ->
-                                Brush.radialGradient(
-                                    listOf(Color(0xFF475569), Color(0xFF334155))
-                                )
+                                Brush.radialGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHigh))
                         }
                     ),
                 contentAlignment = Alignment.Center
@@ -107,7 +100,7 @@ fun VoiceAssistantContent(
                         },
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -120,21 +113,21 @@ fun VoiceAssistantContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF1e293b)
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = "Status",
                         fontSize = 14.sp,
-                        color = Color(0xFF94a3b8),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = state.statusText,
                         fontSize = 18.sp,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 24.sp,
                         textAlign = TextAlign.Start
                     )
@@ -149,21 +142,21 @@ fun VoiceAssistantContent(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFF0f172a)
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Text(
                             text = "Last Command",
                             fontSize = 14.sp,
-                            color = Color(0xFF94a3b8),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = state.lastCommand,
                             fontSize = 18.sp,
-                            color = Color(0xFF00d4ff)
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -174,7 +167,7 @@ fun VoiceAssistantContent(
             Text(
                 text = "Say \"Hey Syai\" anytime",
                 fontSize = 16.sp,
-                color = Color(0xFF64748b),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
@@ -184,7 +177,7 @@ fun VoiceAssistantContent(
                 Button(
                     onClick = onStart,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00d4ff)
+                        containerColor = MaterialTheme.colorScheme.primary
                     ),
                     modifier = Modifier
                         .height(56.dp)
@@ -201,7 +194,7 @@ fun VoiceAssistantContent(
                 Button(
                     onClick = onStop,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFef4444)
+                        containerColor = MaterialTheme.colorScheme.error
                     ),
                     modifier = Modifier
                         .height(56.dp)

@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mato.syai.ui.theme.WhitePurple
 
 @Composable
 fun SettingsNavigationRow(
@@ -38,13 +37,13 @@ fun SettingsNavigationRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        Icon(icon, null, tint = WhitePurple)
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface)
 
         Spacer(Modifier.width(16.dp))
 
         Column(modifier = Modifier.weight(1f)) {
 
-            Text(title, fontWeight = FontWeight.SemiBold,color = WhitePurple)
+            Text(title, fontWeight = FontWeight.SemiBold,color = MaterialTheme.colorScheme.onSurface)
 
             Text(
                 subtitle,
@@ -56,7 +55,7 @@ fun SettingsNavigationRow(
         Icon(
             Icons.Default.KeyboardArrowRight,
             null,
-            tint = WhitePurple
+            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }

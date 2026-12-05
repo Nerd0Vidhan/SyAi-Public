@@ -53,6 +53,10 @@ fun SettingsScreenPremium(
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
 
+                AppearanceSection()
+
+                Spacer(Modifier.height(18.dp))
+
                 AISection()
 
                 Spacer(Modifier.height(18.dp))

@@ -1,5 +1,6 @@
 package com.mato.syai.note.ui.editor
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -23,8 +24,8 @@ fun ResizeHandles(
     onResize: (Float, Float) -> Unit,
     handleSize: Dp = 14.dp,
     inset: Dp = 2.dp,
-    handleColor: Color = Color.White,
-    strokeColor: Color = Color(0xFF3F2A7A)
+    handleColor: Color = MaterialTheme.colorScheme.onPrimary,
+    strokeColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Box(Modifier.fillMaxSize()) {
         ResizeHandle(

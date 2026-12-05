@@ -1,5 +1,6 @@
 package com.mato.syai.core.composables
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mato.syai.ui.theme.PurpleDark
 
 @Composable
 fun SquareCard(content: @Composable () -> Unit) {
@@ -36,7 +36,7 @@ fun SquareCard(content: @Composable () -> Unit) {
             .height(150.dp)
             .padding(8.dp)
         ,colors = CardDefaults.cardColors(
-            containerColor = PurpleDark
+            containerColor = MaterialTheme.colorScheme.surface
         )
 
     ) {
@@ -51,7 +51,7 @@ fun RectangleCard(modifier: Modifier=Modifier,content: @Composable () -> Unit) {
             .fillMaxWidth()
             .height(150.dp).padding(8.dp)
         ,colors = CardDefaults.cardColors(
-            containerColor = PurpleDark
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         content()

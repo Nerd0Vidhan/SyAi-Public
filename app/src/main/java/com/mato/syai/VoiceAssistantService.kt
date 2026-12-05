@@ -14,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -37,6 +36,7 @@ import java.util.*
 import android.os.*
 
 
+@dagger.hilt.android.AndroidEntryPoint
 class VoiceAssistantServiceClass: ComponentActivity() {
 
     private var voiceService: VoiceAssistantService? = null
@@ -67,7 +67,9 @@ class VoiceAssistantServiceClass: ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
+            val theme by androidx.hilt.navigation.compose.hiltViewModel<com.mato.syai.presentation.theme.ThemeViewModel>().themeState.collectAsState()
+            val selected = theme ?: return@setContent
+            com.mato.syai.ui.theme.AppTheme(selected.palette, selected.themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     VoiceAssistantUI()
                 }
@@ -86,7 +88,7 @@ class VoiceAssistantServiceClass: ComponentActivity() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF1a1a2e))
+                .background(MaterialTheme.colorScheme.background)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -94,7 +96,7 @@ class VoiceAssistantServiceClass: ComponentActivity() {
             Text(
                 text = "SYAI Assistant",
                 fontSize = 32.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -109,7 +111,7 @@ class VoiceAssistantServiceClass: ComponentActivity() {
             Text(
                 text = status,
                 fontSize = 18.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -117,11 +119,11 @@ class VoiceAssistantServiceClass: ComponentActivity() {
             if (lastCommand.isNotEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF2d2d44))
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Last Command:", color = Color.Gray)
-                        Text(lastCommand, color = Color.White)
+                        Text("Last Command:", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lastCommand, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -139,7 +141,7 @@ class VoiceAssistantServiceClass: ComponentActivity() {
                 Button(
                     onClick = { stopService() },
                     enabled = isActive,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text("STOP")
                 }

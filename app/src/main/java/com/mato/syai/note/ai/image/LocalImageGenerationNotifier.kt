@@ -23,7 +23,7 @@ object LocalImageGenerationNotifier {
         }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.syai_square_vector_logo)
+            .setSmallIcon(R.drawable.syai_mark)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

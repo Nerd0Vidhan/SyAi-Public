@@ -15,7 +15,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
-import com.mato.syai.note.ai.GeminiClient
+import com.mato.syai.note.ai.ModelWorker
 import com.mato.syai.note.ai.image.LocalImageGenerationRequest
 import com.mato.syai.note.ai.image.LocalImageGenerationWorker
 import com.mato.syai.note.ai.image.LocalImageGeneratorRepository
@@ -122,7 +122,7 @@ class NoteEditorViewModel @Inject constructor(
 
     private var autoSaveJob: Job? = null
     private var imagePollingJob: Job? = null
-    private val gemini = GeminiClient()
+
 
     private var lastUndoPushAtMs: Long = 0L
 
@@ -369,6 +369,10 @@ class NoteEditorViewModel @Inject constructor(
 
     fun selectPage(pageIndex: Int) {
         _uiState.update { it.copy(currentPageIndex = pageIndex) }
+    }
+
+    fun openModelPage(index: Int) {
+        _uiState.update { it.copy(currentPageIndex = index, pendingViewportPageIndex = index) }
     }
 
     fun updateCurrentPageIndex(pageIndex: Int) {
@@ -1680,97 +1684,82 @@ class NoteEditorViewModel @Inject constructor(
         }
     }
 
-    fun generateAIContent(pageIndex: Int, prompt: String) {
+    fun insertModelResult(context: Context, jobId: UUID, pageId: String) {
+        val noteId = _uiState.value.noteId
         viewModelScope.launch {
-            val contentSnapshot = _uiState.value.content
-            val pageSnapshot = contentSnapshot.pages.getOrNull(pageIndex)
-            val pageId = pageSnapshot?.pageId
-            if (pageId != null) {
-                _uiState.update { it.copy(isLoading = true, generatingPageIds = it.generatingPageIds + pageId) }
-            } else {
-                _uiState.update { it.copy(isLoading = true) }
-            }
-
-            val documentSummary = buildDocumentSummary(contentSnapshot)
-            val json = gemini.generateObjects(
-                prompt = prompt,
-                documentSummary = documentSummary,
-                fetchDetails = { pNo, layer ->
-                    fetchObjectDetails(contentSnapshot, pNo, layer)
-                }
-            )
-            Log.d("Aidata","Aidata: $json")
-            if (json != null) {
-                applyAIObjects(pageIndex, json)
-            }
-
-            val pageIdAfter = _uiState.value.content.pages.getOrNull(pageIndex)?.pageId
-            if (pageIdAfter != null) {
-                _uiState.update { it.copy(isLoading = false, generatingPageIds = it.generatingPageIds - pageIdAfter) }
-            } else {
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
-//    fun requestAiImageGeneration(prompt: String) {
-//        viewModelScope.launch {
-//            val pageIndex = _uiState.value.currentPageIndex
-//            val content = _uiState.value.content
-//            val page = content.pages.getOrNull(pageIndex) ?: return@launch
-//
-//            _uiState.update { it.copy(generatingPageIds = it.generatingPageIds + page.pageId) }
-//
-//            try {
-//                val req = LocalImageGenerationRequest(prompt = prompt, pageContext = buildAiPageContext(content, pageIndex))
-//                val jobResponse = localImageGeneratorRepository.submit(req)
-//
-//                val jobId = jobResponse.jobId
-//                val statusUrl = jobResponse.statusUrl
-//
-//                pollImageGenerationWhileOpen(_uiState.value.noteId, pageIndex, jobId, statusUrl)
-//            } catch (e: Exception) {
-//                e.printStackTrace()
-//                _uiState.update { it.copy(offlineModelStatusMessage = "Failed to start local generation: ${e.message}") }
-//            } finally {
-//                _uiState.update { it.copy(generatingPageIds = it.generatingPageIds - page.pageId) }
-//            }
-//        }
-//    }
-
-    fun requestAiImageGeneration(prompt: String) {
-        viewModelScope.launch {
-            val pageIndex = _uiState.value.currentPageIndex
-            val noteId = _uiState.value.noteId
-            val content = _uiState.value.content
-            val page = content.pages.getOrNull(pageIndex) ?: return@launch
-
-            _uiState.update { it.copy(generatingPageIds = it.generatingPageIds + page.pageId) }
-
             try {
-                val fcmToken = runCatching { FirebaseMessaging.getInstance().token.await() }.getOrNull()
-                Log.d("ImageGen", "Sending request with token: $fcmToken")
-                
-                val req = LocalImageGenerationRequest(
-                    prompt = prompt, 
-                    pageContext = buildAiPageContext(content, pageIndex),
-                    noteId = noteId,
-                    pageNo = pageIndex,
-                    fcmToken = fcmToken
-                )
-                val jobResponse = localImageGeneratorRepository.submit(req)
-                
-                val jobId = jobResponse.jobId
-                val statusUrl = jobResponse.statusUrl
-                Log.d("ImageGen", "Started Job: $jobId")
-
-                pollImageGenerationWhileOpen(noteId, pageIndex, jobId, statusUrl)
+                val result = withContext(Dispatchers.IO) {
+                    JSONObject(ModelWorker.resultFile(context, jobId).readText())
+                }
+                val state = _uiState.value
+                if (state.noteId != noteId) return@launch
+                val page = state.content.pages.firstOrNull { it.pageId == pageId }
+                    ?: error("The original page was removed")
+                if (page.items.any { it.id == jobId.toString() }) return@launch
+                val x = page.pagePadding.startPoints
+                val y = page.pagePadding.topPoints
+                val width = (page.widthPoints - x - page.pagePadding.endPoints).coerceAtLeast(1f)
+                val height = (page.heightPoints - y - page.pagePadding.bottomPoints).coerceAtLeast(1f)
+                val layer = maxOf(page.linearContent.maxOfOrNull { it.layer } ?: 0,
+                    page.items.maxOfOrNull { it.layer } ?: 0) + 1
+                val lines = result.optJSONArray("lines")
+                val diagram = result.optJSONArray("diagram")
+                if (diagram != null) {
+                    val row = minOf(80f, height / diagram.length())
+                    val w = minOf(width, 300f)
+                    val ink = mutableListOf<Stroke>()
+                    fun line(vararg vertices: Pair<Float, Float>) {
+                        ink += Stroke(color = android.graphics.Color.DKGRAY, width = 2f,
+                            points = vertices.map { (px, py) -> Point(x = px, y = py) })
+                    }
+                    val captions = (0 until diagram.length()).map { i ->
+                        val top = y + i * row
+                        val bottom = top + row * .72f
+                        line(x to top, (x + w) to top, (x + w) to bottom, x to bottom, x to top)
+                        if (i + 1 < diagram.length()) {
+                            val mid = x + w / 2
+                            val next = top + row
+                            line(mid to bottom, mid to next)
+                            line((mid - 4) to (next - 5), mid to next, (mid + 4) to (next - 5))
+                        }
+                        NoteObject(id = "$jobId-label-$i", layer = layer + i + 1, type = ObjectType.TEXT,
+                            transform = Transform(x = x + 6, y = top + 3), bounds = Bounds((w - 12).coerceAtLeast(1f), bottom - top),
+                            payload = TextPayload(text = diagram.getString(i)))
+                    }
+                    val outline = NoteObject(id = jobId.toString(), layer = layer, type = ObjectType.DRAWING,
+                        payload = DrawingPayload(ink)).also(::updateDrawingObjectBounds)
+                    mutateContent { content ->
+                        val target = content.pages.first { it.pageId == pageId }
+                        target.upsertObject(outline)
+                        captions.forEach { target.upsertObject(it) }
+                    }
+                    scheduleAutoSave()
+                    return@launch
+                }
+                val obj = if (lines == null) {
+                    NoteObject(id = jobId.toString(), layer = layer, type = ObjectType.TEXT,
+                        transform = Transform(x = x, y = y), bounds = Bounds(width, minOf(height, 240f)),
+                        payload = TextPayload(text = result.getString("text")))
+                } else {
+                    val scale = minOf(width, height, 320f) / 256f
+                    val strokes = (0 until lines.length()).map { i ->
+                        val line = lines.getJSONObject(i)
+                        val values = line.getJSONArray("points")
+                        val points = (0 until values.length() step 2).map { j ->
+                            Point(x = x + values.getDouble(j).toFloat() * scale,
+                                y = y + values.getDouble(j + 1).toFloat() * scale)
+                        }
+                        Stroke(color = line.getInt("color"), width = line.getDouble("width").toFloat() * scale,
+                            points = points)
+                    }
+                    NoteObject(id = jobId.toString(), layer = layer, type = ObjectType.DRAWING,
+                        payload = DrawingPayload(strokes.toMutableList())).also(::updateDrawingObjectBounds)
+                }
+                mutateContent { content -> content.pages.first { it.pageId == pageId }.upsertObject(obj) }
+                scheduleAutoSave()
+                _uiState.update { it.copy(pendingViewportPageIndex = it.content.pages.indexOfFirst { p -> p.pageId == pageId }) }
             } catch (e: Exception) {
-                e.printStackTrace()
-                android.util.Log.e("ImageGen", "Failed to start local generation: ${e.message}", e)
-                _uiState.update { it.copy(offlineModelStatusMessage = "Failed to start local generation: ${e.message}") }
-            } finally {
-                _uiState.update { it.copy(generatingPageIds = it.generatingPageIds - page.pageId) }
+                _uiState.update { it.copy(offlineModelStatusMessage = e.message ?: "Could not add model result") }
             }
         }
     }

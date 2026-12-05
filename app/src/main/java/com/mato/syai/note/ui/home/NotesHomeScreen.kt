@@ -1,5 +1,6 @@
 package com.mato.syai.note.ui.home
 
+import com.mato.syai.ui.theme.themedArtwork
 import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.*
@@ -54,7 +55,6 @@ import com.mato.syai.note.utils.formatTime
 import com.mato.syai.utils.GlassEffect
 import java.io.File
 
-private val AuraPurple = Color(0xFF3F2A7A)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +79,7 @@ fun NotesHomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
+            .background(MaterialTheme.colorScheme.background)
     ) {
 
         PullToRefreshBox(
@@ -134,7 +134,7 @@ fun NotesHomeScreen(
                     ) {
                         Text(
                             text = "No .dpn files found",
-                            color = Color.White.copy(alpha = 0.3f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
                             fontSize = 16.sp
                         )
                     }
@@ -172,7 +172,7 @@ fun NotesHomeScreen(
                 viewModel.createNewNote()
             },
             containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onSecondary,
             shape = RoundedCornerShape(30.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -230,7 +230,7 @@ fun CustomRefreshIndicator(
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Refreshing",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSecondary,
                         modifier = Modifier
                             .size(24.dp)
                             .rotate(if (isRefreshing) rotation else state.distanceFraction * 180f)
@@ -319,7 +319,7 @@ fun FolderBackground(isSelected: Boolean) {
     LottieAnimation(
         composition = composition,
         progress = progress.value,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().themedArtwork()
     )
 }
 
@@ -352,13 +352,13 @@ fun NoteListItem(
                     thumbHeightY = with(density) { coordinates.size.height.toDp() }
                     thumbHeightX = with(density) { coordinates.size.width.toDp() }
                 },
-            glassTintColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
+            glassTintColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = note.title,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -404,7 +404,7 @@ fun NoteListItem(
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -426,25 +426,25 @@ fun NoteListItem(
             offset = DpOffset(x = thumbHeightX, y = thumbHeightY),
         ) {
             GlassEffect(
-                glassTintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f),
+                glassTintColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.background(Color.Transparent)
             ) {
                 DropdownMenuItem(
-                    text = { Text("Edit Metadata", color = Color.White) },
-                    leadingIcon = { Icon(Icons.Default.Settings, null, tint = Color.White) },
+                    text = { Text("Edit Metadata", color = MaterialTheme.colorScheme.onSurface) },
+                    leadingIcon = { Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.onSurface) },
                     onClick = { showMenu = false; onEditMeta() }
                 )
                 DropdownMenuItem(
                     text = {
                         Text(
                             if (note.isFavorite) "Unfavorite" else "Mark Favorite",
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     },
-                    leadingIcon = { Icon(Icons.Default.Star, null, tint = Color.White) },
+                    leadingIcon = { Icon(Icons.Default.Star, null, tint = MaterialTheme.colorScheme.onSurface) },
                     onClick = { showMenu = false; onFavorite() }
                 )
-                Divider(color = Color.White.copy(0.1f))
+                Divider(color = MaterialTheme.colorScheme.onSurface.copy(0.1f))
                 DropdownMenuItem(
                     text = { Text("Delete", color = Color.Red) },
                     leadingIcon = { Icon(Icons.Default.Delete, null, tint = Color.Red) },

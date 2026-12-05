@@ -96,7 +96,7 @@ fun HoveringTextToolbar(
             Spacer(modifier=Modifier.width(6.dp))
 
 
-            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = Color.White)
+            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
             Spacer(modifier = Modifier.width(8.dp))
 
@@ -108,7 +108,7 @@ fun HoveringTextToolbar(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = Color.White)
+            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
             ToolbarIcon(Icons.Default.FormatBold, style.isBold, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(isBold = !style.isBold))
@@ -122,7 +122,7 @@ fun HoveringTextToolbar(
                 onStyleChange(style.copy(isUnderline = !style.isUnderline))
             }
 
-            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = Color.White)
+            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
             
             ToolbarIcon(Icons.Default.FormatAlignLeft, style.alignment == "LEFT", modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(alignment = "LEFT"))
@@ -136,7 +136,7 @@ fun HoveringTextToolbar(
                 onStyleChange(style.copy(alignment = "RIGHT"))
             }
 
-            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = Color.White)
+            VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }

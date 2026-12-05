@@ -8,19 +8,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-
-val DefaultInkColors = listOf(
-    Color(0x55D0006F) to Color(0x44FF80AB),
-    Color(0x666200EA) to Color(0x33B388FF),
-    Color(0x3300B0FF) to Color(0x4480D8FF),
-    Color(0x44C51162) to Color(0x33FF4081)
-)
 
 @Composable
 fun DeepSpaceWaveBackground(
@@ -30,7 +22,7 @@ fun DeepSpaceWaveBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         OptimizedParticleCanvas(Modifier.fillMaxSize())
         content()
@@ -42,11 +34,13 @@ fun OptimizedParticleCanvas(modifier: Modifier) {
     val density = LocalDensity.current.density
     var drawItems by remember { mutableStateOf(emptyList<TrailDrawItem>()) }
 
-    val simulation = remember {
-        ParticleSimulation(density, DefaultInkColors)
+    val colors = MaterialTheme.colorScheme
+    val simulation = remember(density, colors) {
+        ParticleSimulation(density, listOf(colors.primary to colors.primaryContainer,
+            colors.secondary to colors.secondaryContainer, colors.tertiary to colors.tertiaryContainer))
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(simulation) {
         withContext(Dispatchers.Default) {
             var frame = 0L
             while (isActive) {

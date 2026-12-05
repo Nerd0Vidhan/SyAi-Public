@@ -19,6 +19,24 @@ class GeminiClient {
         }
     )
 
+    suspend fun drawScene(prompt: String): JSONObject {
+        val response = model.generateContent(content {
+            text("""
+                Illustrate the entire request as colored editable line art on a 256 by 256 canvas.
+                Compose the subjects together, preserving spatial relationships and all requested objects.
+                Use SVG L commands for straight edges such as airplane wings. Use cubic C commands for organic curves.
+                For any ball or round wheel, return a circle stroke using {"shape":"circle","cx":128,"cy":128,"r":24,"color":"#325A9B","width":2}.
+                Use thinner details, a soft charcoal silhouette, and a cohesive palette of accent colors for a hand-drawn sketch.
+                Use varied ink colors and widths. Each path is a separate stroke. No fills or transforms.
+                Return one JSON object with the key strokes. Example:
+                {"strokes":[{"color":"#AA4433","width":2,"path":"M 10 20 L 30 20 C 35 10 50 25 60 15"},{"shape":"circle","cx":128,"cy":128,"r":24,"color":"#325A9B","width":2}]}.
+                Use 12 to 64 strokes for a detailed scene. Keep all visible coordinates inside the canvas.
+                Request: $prompt
+            """.trimIndent())
+        })
+        return JSONObject(requireNotNull(response.text) { "The drawing model returned no scene." })
+    }
+
     suspend fun generateObjects(
         prompt: String,
         documentSummary: String,

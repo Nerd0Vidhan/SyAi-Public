@@ -1,5 +1,6 @@
 package com.mato.syai.presentation.bottomnavigation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -9,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,7 +31,7 @@ fun CustomBottomNavigation(navController: NavController) {
     val selected = entry?.destination?.homeTab() ?: HomeTab.Dashboard
     Row(
         modifier = Modifier.fillMaxWidth().height(BottomBarHeight)
-            .clip(BottomBarCutoutShape()).background(Color(0xFF5B4EA1))
+            .clip(BottomBarCutoutShape()).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .selectableGroup().padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -45,15 +45,15 @@ fun CustomBottomNavigation(navController: NavController) {
             ) {
                 Box(
                     modifier = Modifier.size(44.dp).then(
-                        if (active) Modifier.background(Color.White.copy(alpha = 0.18f), CircleShape) else Modifier
+                        if (active) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, CircleShape) else Modifier
                     ),
                     contentAlignment = Alignment.Center
                 ) {
                     when (tab) {
-                        HomeTab.Dashboard -> Icon(Icons.Default.Home, tab.label, tint = Color.White)
-                        HomeTab.Tools -> Icon(Icons.Default.Build, tab.label, tint = Color.White)
-                        HomeTab.Notes -> Icon(painterResource(R.drawable.ic_tab_notes), tab.label, tint = Color.White)
-                        HomeTab.Ai -> Icon(painterResource(R.drawable.ic_tab_ai), tab.label, tint = Color.White)
+                        HomeTab.Dashboard -> Icon(Icons.Default.Home, tab.label, tint = MaterialTheme.colorScheme.onSurface)
+                        HomeTab.Tools -> Icon(Icons.Default.Build, tab.label, tint = MaterialTheme.colorScheme.onSurface)
+                        HomeTab.Notes -> Icon(painterResource(R.drawable.ic_tab_notes), tab.label, tint = MaterialTheme.colorScheme.onSurface)
+                        HomeTab.Ai -> Icon(painterResource(R.drawable.ic_tab_ai), tab.label, tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }

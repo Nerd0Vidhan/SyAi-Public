@@ -95,8 +95,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.roundToInt
 import java.io.File
 
-private val SecondaryCream = Color(0xFFF8E0C3)
-val AuraPurple = Color(0xFF3F2A7A)
 
 private fun getLocalImageModel(context: Context, uriString: String?): Any? {
     if (uriString == null) return null
@@ -131,6 +129,25 @@ fun NoteEditorScreen(
         viewModel.addImageFromUri(context, pageIndex, uri)
     }
     var showAI by remember { mutableStateOf(false) }
+    val modelTargetHandle = remember(noteId) { parentNavController?.currentBackStackEntry?.savedStateHandle }
+    val modelTargetFlow = remember(modelTargetHandle) { modelTargetHandle?.getStateFlow("modelTarget", emptyList<String>()) }
+    val modelTarget = modelTargetFlow?.collectAsState()?.value.orEmpty()
+    var dashboardAction by androidx.compose.runtime.saveable.rememberSaveable(noteId) {
+        mutableStateOf(modelTargetHandle?.remove<String>("dashboardAction"))
+    }
+    LaunchedEffect(dashboardAction) { if (dashboardAction != null) showAI = true }
+    var focusedJob by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(modelTarget, state.isLoading, state.noteId, state.content.pages) {
+        if (modelTarget.size == 2 && !state.isLoading && state.noteId == noteId) {
+            val index = state.content.pages.indexOfFirst { it.pageId == modelTarget[0] }
+            if (index >= 0) {
+                viewModel.openModelPage(index)
+            }
+            focusedJob = modelTarget[1]
+            showAI = true
+            modelTargetHandle?.set("modelTarget", emptyList<String>())
+        }
+    }
     var showPageSettings by remember { mutableStateOf(false) }
     var showCustomPageDialog by remember { mutableStateOf(false) }
     var expandedInsertIndex by remember { mutableStateOf<Int?>(null) }
@@ -244,7 +261,7 @@ fun NoteEditorScreen(
                 }
             )
         },
-        containerColor = MaterialTheme.colorScheme.primary
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
 
         if (state.isLoading) {
@@ -279,7 +296,7 @@ fun NoteEditorScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .background(MaterialTheme.colorScheme.primary),
+                        .background(MaterialTheme.colorScheme.surface),
                     state = listState,
                     horizontalAlignment = Alignment.CenterHorizontally,
                     contentPadding = PaddingValues(top = 24.dp, bottom = 220.dp)
@@ -337,12 +354,12 @@ fun NoteEditorScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .padding(end = 16.dp, top = padding.calculateTopPadding() + 64.dp)
-                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp))
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
                             text = "${firstVisible + 1} / $totalPages",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -492,27 +509,22 @@ fun NoteEditorScreen(
     if (showAI) {
         ModalBottomSheet(
             onDismissRequest = {
+                dashboardAction = null
                 showAI = false
                 viewModel.setTool(ActiveTool.SELECT)
             },
             containerColor = Color.Transparent
         ) {
             GlassEffect{
-                AIToolSheet(
-                    onGenerate = { prompt ->
-                        viewModel.generateAIContent(
-                            state.currentPageIndex,
-                            prompt
-                        )
+                state.content.pages.getOrNull(state.currentPageIndex)?.let { page ->
+                    AIToolSheet(noteId, page, focusedJob,
+                        initialAction = com.mato.syai.note.ai.ModelAction.entries.find { it.name == dashboardAction }
+                            ?: com.mato.syai.note.ai.ModelAction.SUMMARY, onInsert = { id, target ->
+                        viewModel.insertModelResult(context, id, target)
                         showAI = false
                         viewModel.setTool(ActiveTool.SELECT)
-                    },
-                    onGenerateImage = { prompt ->
-                        viewModel.requestAiImageGeneration(prompt)
-                        showAI = false
-                        viewModel.setTool(ActiveTool.SELECT)
-                    }
-                )
+                    })
+                }
             }
         }
     }
@@ -541,7 +553,7 @@ fun EditorTopBar(
                 value = titleField,
                 onValueChange = onTitleChange,
                 textStyle = TextStyle(
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -558,7 +570,7 @@ fun EditorTopBar(
         },
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBackIosNew, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.Default.ArrowBackIosNew, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
         },
         actions = {
@@ -575,31 +587,31 @@ fun EditorTopBar(
                     )
                 }
             ) {
-                Icon(Icons.Default.Layers, contentDescription = "Layers", tint = Color.White)
+                Icon(Icons.Default.Layers, contentDescription = "Layers", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = onToggleViewOnly) {
                 Icon(
                     imageVector = if (isViewOnly) Icons.Default.Visibility else Icons.Default.Edit,
                     contentDescription = "View only toggle",
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             IconButton(onClick = { menuExpanded = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = Color.White)
+                Icon(Icons.Default.MoreVert, contentDescription = "Options", tint = MaterialTheme.colorScheme.onSurface)
             }
             DropdownMenu(
                 expanded = layerMenuExpanded,
                 onDismissRequest = { layerMenuExpanded = false },
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.primary)
-                    .border(1.dp, Color.White.copy(0.1f))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(0.1f))
             ) {
                 val layerItems = currentPage?.renderableItems?.sortedByDescending { obj ->
                     currentPage.linearContent.find { it.objectId == obj.id }?.layer ?: obj.layer
                 }.orEmpty()
                 if (layerItems.isEmpty()) {
                     DropdownMenuItem(
-                        text = { Text("No layers", color = Color.White) },
+                        text = { Text("No layers", color = MaterialTheme.colorScheme.onSurface) },
                         onClick = { layerMenuExpanded = false }
                     )
                 } else {
@@ -633,25 +645,25 @@ fun EditorTopBar(
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false },
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.primary)
-                    .border(1.dp, Color.White.copy(0.1f))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(0.1f))
             ) {
                 DropdownMenuItem(
-                    text = { Text("Page Settings", color = Color.White) },
+                    text = { Text("Page Settings", color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         menuExpanded = false
                         onPageSettings()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Page Preview", color = Color.White) },
+                    text = { Text("Page Preview", color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         menuExpanded = false
                         onPagePreview()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Export PDF", color = Color.White) },
+                    text = { Text("Export PDF", color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         menuExpanded = false
                         onExportPdf()
@@ -674,8 +686,8 @@ fun EditorTopBar(
 
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            titleContentColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface
         )
     )
 }
@@ -855,147 +867,6 @@ fun PageSettingsDialog(
 }
 
 @Composable
-private fun BetweenPagesInsertBar(
-    expanded: Boolean,
-    onExpand: () -> Unit,
-    onDismiss: () -> Unit,
-    onAddA4: () -> Unit,
-    onAddA3: () -> Unit,
-    onAddCustom: () -> Unit
-) {
-    var showOptions by remember(expanded) { mutableStateOf(false) }
-    LaunchedEffect(expanded) {
-        if (!expanded) showOptions = false
-    }
-
-    val centerFabProgress by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0f,
-        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
-        label = "between_page_center"
-    )
-    val animationProgress by animateFloatAsState(
-        targetValue = if (expanded && showOptions) 1f else 0f,
-        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
-        label = "between_page_insert"
-    )
-
-    LaunchedEffect(expanded) {
-        if (!expanded) return@LaunchedEffect
-        delay(5000)
-        onDismiss()
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(if (expanded) 120.dp else 21.dp)
-            .padding(vertical = 3.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.82f)
-                .height(15.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color(0xFFCAE2FF).copy(alpha = 0.92f))
-                .pointerInput(expanded) {
-                    detectTapGestures {
-                        if (!expanded) onExpand() else onDismiss()
-                    }
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Insert page",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-
-        FloatingActionButton(
-            onClick = {
-                if (!expanded) {
-                    onExpand()
-                } else {
-                    showOptions = !showOptions
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Color.White,
-            shape = CircleShape,
-            modifier = Modifier
-                .size(56.dp)
-                .graphicsLayer {
-                    alpha = centerFabProgress
-                    scaleX = centerFabProgress.coerceAtLeast(0.01f)
-                    scaleY = centerFabProgress.coerceAtLeast(0.01f)
-                }
-        ) {
-            Icon(
-                imageVector = if (showOptions) Icons.Default.Close else Icons.Default.Add,
-                contentDescription = "Add page"
-            )
-        }
-
-        OrbitPageFab(
-            label = "A4",
-            offsetX = (-108).dp,
-            offsetY = (-10).dp,
-            progress = animationProgress,
-            onClick = onAddA4
-        )
-        OrbitPageFab(
-            label = "A3",
-            offsetX = 0.dp,
-            offsetY = (-38).dp,
-            progress = animationProgress,
-            onClick = onAddA3
-        )
-        OrbitPageFab(
-            label = "+",
-            offsetX = 108.dp,
-            offsetY = (-10).dp,
-            progress = animationProgress,
-            onClick = onAddCustom
-        )
-    }
-}
-
-@Composable
-private fun OrbitPageFab(
-    label: String,
-    offsetX: Dp,
-    offsetY: Dp,
-    progress: Float,
-    onClick: () -> Unit
-) {
-    FloatingActionButton(
-        onClick = onClick,
-        containerColor = Color(0xFFE6D8FF),
-        contentColor = MaterialTheme.colorScheme.primary,
-        shape = CircleShape,
-        modifier = Modifier
-            .offset(
-                x = offsetX * progress,
-                y = offsetY * progress
-            )
-            .size(56.dp)
-            .graphicsLayer {
-                alpha = progress
-                scaleX = progress.coerceAtLeast(0.01f)
-                scaleY = progress.coerceAtLeast(0.01f)
-            }
-    ) {
-        if (label == "+") {
-            Icon(Icons.Default.Add, contentDescription = "Custom page")
-        } else {
-            Text(label, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
 private fun LayerMenuRow(
     obj: NoteObject,
     effectiveLayer: Int,
@@ -1015,7 +886,7 @@ private fun LayerMenuRow(
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(
-                    if (isSelected) AuraPurple.copy(alpha = 0.45f) else Color.White.copy(
+                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.onSurface.copy(
                         alpha = 0.08f
                     )
                 ),
@@ -1048,18 +919,18 @@ private fun LayerMenuRow(
                             ObjectType.LINEAR_TEXT -> Icons.Default.EditNote
                         },
                         contentDescription = null,
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         }
         Text(
             text = "Layer $effectiveLayer",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         IconButton(onClick = onDelete) {
-            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete layer", tint = Color(0xFFFFC9C9))
+            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete layer", tint = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -1085,6 +956,7 @@ private fun MiniDrawingThumbnail(payload: DrawingPayload, modifier: Modifier = M
     val width = (maxX - minX).coerceAtLeast(1f)
     val height = (maxY - minY).coerceAtLeast(1f)
     
+    val thumbnailColor = MaterialTheme.colorScheme.onSurface
     Canvas(modifier = modifier) {
         val scale = minOf(size.width / width, size.height / height)
         val dx = (size.width - width * scale) / 2f - minX * scale
@@ -1096,7 +968,7 @@ private fun MiniDrawingThumbnail(payload: DrawingPayload, modifier: Modifier = M
                     val p1 = stroke.points[i]
                     val p2 = stroke.points[i+1]
                     drawLine(
-                        color = Color.White,
+                        color = thumbnailColor,
                         start = Offset(p1.x * scale + dx, p1.y * scale + dy),
                         end = Offset(p2.x * scale + dx, p2.y * scale + dy),
                         strokeWidth = 2f,
@@ -1106,7 +978,7 @@ private fun MiniDrawingThumbnail(payload: DrawingPayload, modifier: Modifier = M
             } else if (stroke.points.size == 1) {
                 val p = stroke.points[0]
                 drawCircle(
-                    color = Color.White,
+                    color = thumbnailColor,
                     radius = 2f,
                     center = Offset(p.x * scale + dx, p.y * scale + dy)
                 )
@@ -1128,15 +1000,15 @@ private fun FloatingEditorActionColumn(
     ) {
         SmallFloatingActionButton(
             onClick = onUndo,
-            containerColor = Color(0xFF20103D),
-            contentColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             Icon(Icons.Default.Undo, contentDescription = "Undo")
         }
         SmallFloatingActionButton(
             onClick = onRedo,
-            containerColor = Color(0xFF20103D),
-            contentColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             Icon(Icons.Default.Redo, contentDescription = "Redo")
         }
@@ -1473,18 +1345,19 @@ fun NotePage(
         }
 
         selectionRect?.let { rect ->
+            val selectionColor = MaterialTheme.colorScheme.primary
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val safeLeft = rect.left.coerceIn(0f, pageWidthPx.toFloat())
                 val safeTop = rect.top.coerceIn(0f, pageHeightPx.toFloat())
                 val safeRight = rect.right.coerceIn(0f, pageWidthPx.toFloat())
                 val safeBottom = rect.bottom.coerceIn(0f, pageHeightPx.toFloat())
                 drawRect(
-                    color = AuraPurple.copy(alpha = 0.10f),
+                    color = selectionColor.copy(alpha = 0.10f),
                     topLeft = Offset(safeLeft, safeTop),
                     size = androidx.compose.ui.geometry.Size(safeRight - safeLeft, safeBottom - safeTop)
                 )
                 drawRect(
-                    color = SecondaryCream,
+                    color = selectionColor,
                     topLeft = Offset(safeLeft, safeTop),
                     size = androidx.compose.ui.geometry.Size(safeRight - safeLeft, safeBottom - safeTop),
                     style = CanvasStroke(
@@ -1596,7 +1469,7 @@ fun NotePage(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(Color.White.copy(alpha = alpha))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = alpha))
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {
@@ -1607,7 +1480,7 @@ fun NotePage(
                     },
                 contentAlignment = androidx.compose.ui.Alignment.Center
             ) {
-                androidx.compose.material3.CircularProgressIndicator(color = Color(0xFF6B4EE6))
+                androidx.compose.material3.CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -1695,6 +1568,7 @@ fun RenderObject(
     var isDragging by remember { mutableStateOf(false) }
     val frameWidthDp = with(LocalDensity.current) { (obj.bounds.width * pageScaleX).toDp() }
     val frameHeightDp = with(LocalDensity.current) { (obj.bounds.height * pageScaleY).toDp() }
+    val selectionColor = MaterialTheme.colorScheme.primary
     val selectionInset = 8.dp
 
 
@@ -1773,7 +1647,7 @@ fun RenderObject(
             .drawBehind {
                 if (isSelected) {
                     drawRoundRect(
-                        color = SecondaryCream,
+                        color = selectionColor,
                         topLeft = Offset(selectionInset.toPx() / 2f, selectionInset.toPx() / 2f),
                         size = androidx.compose.ui.geometry.Size(
                             (size.width - selectionInset.toPx()).coerceAtLeast(0f),
@@ -1879,7 +1753,7 @@ fun RenderObject(
                     }
 
                     TextButton(onClick = { viewModel.addChecklistItem(obj.id) }) {
-                        Text("+ Add Item", color = AuraPurple)
+                        Text("+ Add Item", color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -2082,7 +1956,7 @@ fun ToolbarIcon(
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = if (isSelected) AuraPurple else Color.Transparent
+        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
     ) {
         IconButton(
             modifier = Modifier.focusProperties { canFocus = false },
@@ -2091,7 +1965,7 @@ fun ToolbarIcon(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.secondary else AuraPurple
+                tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -2133,7 +2007,7 @@ fun DrawToolSubToolbar(
 
             VerticalDivider(modifier = Modifier
                 .height(24.dp)
-                .width(2.dp), color = Color.White)
+                .width(2.dp), color = MaterialTheme.colorScheme.onSurface)
 
             ToolbarIcon(Icons.Default.Remove, true) {
                 onWidthChange((width - 1f).coerceAtLeast(2f))
@@ -2168,7 +2042,7 @@ fun DrawToolSubToolbar(
 
             VerticalDivider(modifier = Modifier
                 .height(24.dp)
-                .width(2.dp), color = Color.White)
+                .width(2.dp), color = MaterialTheme.colorScheme.onSurface)
 
             Spacer(modifier=Modifier.width(6.dp))
 
@@ -2221,23 +2095,24 @@ fun ColorCircle(
         onClick = onClick,
         shape = CircleShape,
         color = color,
-        border = if (selected) BorderStroke(2.dp, Color.White) else null,
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
         modifier = Modifier
             .padding(horizontal = 4.dp)
             .size(28.dp)
-            .border(width = 2.dp, color = Color.White, shape = CircleShape)
+            .border(width = 2.dp, color = MaterialTheme.colorScheme.onSurface, shape = CircleShape)
     ) {}
 }
 
 @Composable
 private fun ZoomedPageOverlay() {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .fillMaxSize()
             .drawBehind {
                 val handleRadius = 7.dp.toPx()
                 drawRoundRect(
-                    color = Color(0xFFCAE2FF),
+                    color = colors.primary,
                     style = Stroke(
                         width = 1.5.dp.toPx(),
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
@@ -2250,9 +2125,9 @@ private fun ZoomedPageOverlay() {
                     Offset(handleRadius, size.height - handleRadius),
                     Offset(size.width - handleRadius, size.height - handleRadius)
                 ).forEach { center ->
-                    drawCircle(color = Color.White, radius = handleRadius, center = center)
+                    drawCircle(color = colors.onPrimary, radius = handleRadius, center = center)
                     drawCircle(
-                        color = AuraPurple,
+                        color = colors.primary,
                         radius = handleRadius,
                         center = center,
                         style = Stroke(width = 2.dp.toPx())
@@ -2276,7 +2151,7 @@ fun EditorGlassContainer(
     } else {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color.White.copy(alpha = 0.08f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
             modifier = modifier
         ) {
             Column(
@@ -2381,8 +2256,8 @@ fun LayerReorderBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.primary,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.5f)) }
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) }
     ) {
         Column(
             modifier = Modifier
@@ -2391,7 +2266,7 @@ fun LayerReorderBottomSheet(
         ) {
             Text(
                 "Reorder Layers",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
@@ -2491,7 +2366,7 @@ fun LayerReorderItem(
 ) {
     Surface(
         onClick = onSelect,
-        color = if (isSelected) Color.White.copy(alpha = 0.15f) else Color.Transparent,
+        color = if (isSelected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f) else Color.Transparent,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -2503,7 +2378,7 @@ fun LayerReorderItem(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.08f)),
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
             ) {
                 when (val payload = obj.payload) {
@@ -2533,7 +2408,7 @@ fun LayerReorderItem(
                                 ObjectType.LINEAR_TEXT -> Icons.Default.EditNote
                             },
                             contentDescription = null,
-                            tint = Color.White
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -2550,13 +2425,13 @@ fun LayerReorderItem(
                         ObjectType.LIST -> "List Object"
                         else -> "Object"
                     },
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = "Layer $effectiveLayer",
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     fontSize = 12.sp
                 )
             }
@@ -2564,7 +2439,7 @@ fun LayerReorderItem(
             Icon(
                 imageVector = Icons.Default.DragHandle,
                 contentDescription = "Reorder",
-                tint = Color.White.copy(alpha = 0.3f)
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
             )
         }
     }

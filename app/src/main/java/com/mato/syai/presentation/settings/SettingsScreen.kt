@@ -38,7 +38,6 @@ fun SettingsScreen(
 
     var expressiveUI by remember { mutableStateOf(true) }
     var animations by remember { mutableStateOf(true) }
-    var dynamicColors by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState) {
         if (uiState is LoginUiState.Success) {
@@ -62,6 +61,8 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
 
+            AppearanceSection()
+
             SettingsSection("UI") {
 
                 SettingsSwitchItem(
@@ -81,12 +82,6 @@ fun SettingsScreen(
 
             SettingsSection("Default") {
 
-                SettingsSwitchItem(
-                    title = "Dynamic Colors",
-                    subtitle = "Use system Material You colors",
-                    checked = dynamicColors,
-                    onCheckedChange = { dynamicColors = it }
-                )
 
                 SettingsButtonItem(
                     title = "Reset Preferences",

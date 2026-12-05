@@ -1,5 +1,6 @@
 package com.mato.syai.utils
 
+import androidx.compose.material3.MaterialTheme
 import android.graphics.BlurMaskFilter
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -35,9 +36,9 @@ import androidx.compose.ui.unit.dp
 fun GlassEffect(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 24.dp,
-    glassTintColor: Color = Color.Black.copy(alpha = 0.3f), // Default dark tint
-    borderLightColor: Color = Color.White.copy(alpha = 0.8f),
-    borderShadowColor: Color = Color.Black.copy(alpha = 0.6f),
+    glassTintColor: Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.9f),
+    borderLightColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    borderShadowColor: Color = MaterialTheme.colorScheme.outlineVariant,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)

@@ -1,5 +1,7 @@
 package com.mato.syai.CutePrompts
 
+import com.mato.syai.ui.theme.artworkColors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -124,6 +126,7 @@ fun FlipCard(
     ) {
         Image(
             painter = painterResource(id = frontImage),
+            colorFilter = artworkColors(),
             contentDescription = "Card",
             modifier = Modifier.size(180.dp)
         )
@@ -156,6 +159,7 @@ fun CenterFlippingCard(
 
     Image(
         painter = painterResource(id = frontImage),
+        colorFilter = artworkColors(),
         contentDescription = "Center Card",
         modifier = Modifier
             .graphicsLayer {
@@ -174,18 +178,19 @@ fun ScratchCard(message: String, onClose: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White),
+            .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center
     ) {
         IconButton(onClick = onClose, modifier = Modifier.fillMaxSize()) {
             Image(
                 painter = painterResource(id = R.drawable.card_text),
+                colorFilter = artworkColors(),
                 contentDescription = "Close"
             )
         }
             Text(
                 text = message,
-                color = Color.Yellow,
+                color = MaterialTheme.colorScheme.tertiary,
                 style = TextStyle(fontSize = 30.sp),
                 modifier = Modifier.padding(80.dp)
             )

@@ -1,5 +1,6 @@
 package com.mato.syai.presentation.settings
 
+import com.mato.syai.ui.theme.SyAiPalette
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mato.syai.data.settings.SettingsDataStore
@@ -12,18 +13,18 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsDataStore
 ) : ViewModel() {
 
-    val darkMode = settings.themeModeFlow
-    val dynamicColor = settings.dynamicColorFlow
+    val mode = settings.themeModeFlow
+    val palette = settings.paletteFlow
 
-    fun toggleDarkMode(mode: ThemeMode) {
+    fun setMode(mode: ThemeMode) {
         viewModelScope.launch {
             settings.setThemeMode(mode)
         }
     }
 
-    fun toggleDynamicColor(enabled: Boolean) {
+    fun setPalette(palette: SyAiPalette) {
         viewModelScope.launch {
-            settings.setDynamicColor(enabled)
+            settings.setPalette(palette)
         }
     }
 }

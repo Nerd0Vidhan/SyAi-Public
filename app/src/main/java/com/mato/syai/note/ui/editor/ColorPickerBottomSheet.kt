@@ -66,7 +66,7 @@ fun ColorPickerBottomSheet(
     
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        containerColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Color.DarkGray) },
         modifier = Modifier.fillMaxHeight()
     ) {

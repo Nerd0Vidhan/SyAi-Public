@@ -27,17 +27,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 
-// ─── Color Palette (matching reference) ────────────────────────────────────────
-val DeepPurpleBg    = Color(0xFF0D0A1E)
-val GlassCard       = Color(0x1AFFFFFF)
-val GlassBorder     = Color(0x26FFFFFF)
-val AccentViolet    = Color(0xFF7C4DFF)
-val AccentCyan      = Color(0xFF00E5FF)
-val AccentPink      = Color(0xFFE040FB)
-val TextPrimary     = Color(0xFFEEEEEE)
-val TextSecondary   = Color(0xFFAAAAAA)
-val ToggleActive    = Color(0xFF7C4DFF)
-
 // ─── Blob Background ────────────────────────────────────────────────────────────
 @Composable
 fun BlobBackground(modifier: Modifier = Modifier) {
@@ -48,11 +37,12 @@ fun BlobBackground(modifier: Modifier = Modifier) {
         label = "blobShift"
     )
 
+    val colors = MaterialTheme.colorScheme
     Canvas(modifier = modifier.fillMaxSize()) {
         // Blob 1 – Cyan top-center
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(AccentCyan.copy(alpha = 0.35f), Color.Transparent),
+                colors = listOf(colors.secondary.copy(alpha = 0.35f), Color.Transparent),
                 center = Offset(size.width * 0.45f, size.height * (0.05f + shift * 0.05f)),
                 radius = size.width * 0.42f
             )
@@ -60,7 +50,7 @@ fun BlobBackground(modifier: Modifier = Modifier) {
         // Blob 2 – Pink left
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(AccentPink.copy(alpha = 0.30f), Color.Transparent),
+                colors = listOf(colors.tertiary.copy(alpha = 0.30f), Color.Transparent),
                 center = Offset(size.width * (0.05f - shift * 0.02f), size.height * 0.55f),
                 radius = size.width * 0.45f
             )
@@ -68,7 +58,7 @@ fun BlobBackground(modifier: Modifier = Modifier) {
         // Blob 3 – Violet bottom-center
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(AccentViolet.copy(alpha = 0.28f), Color.Transparent),
+                colors = listOf(colors.primary.copy(alpha = 0.28f), Color.Transparent),
                 center = Offset(size.width * 0.55f, size.height * (0.88f - shift * 0.04f)),
                 radius = size.width * 0.38f
             )
@@ -86,8 +76,8 @@ fun GlassSection(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(GlassCard)
-            .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             .padding(vertical = 8.dp),
         content = content
     )
@@ -117,31 +107,31 @@ fun ProfileField(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(AccentViolet.copy(alpha = 0.18f)),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = AccentViolet, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
 
         Spacer(Modifier.width(14.dp))
 
         // Label + TextField
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, color = TextSecondary, fontSize = 11.sp, letterSpacing = 0.5.sp)
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 0.5.sp)
             Spacer(Modifier.height(2.dp))
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
                 readOnly = readOnly,
                 textStyle = TextStyle(
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 singleLine = true,
                 decorationBox = { inner ->
                     if (value.isEmpty()) {
-                        Text("Enter $label", color = TextSecondary.copy(alpha = 0.5f), fontSize = 15.sp)
+                        Text("Enter $label", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f), fontSize = 15.sp)
                     }
                     inner()
                 }
@@ -157,7 +147,7 @@ fun ProfileField(
 fun GlassDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 16.dp),
-        color = GlassBorder,
+        color = MaterialTheme.colorScheme.outlineVariant,
         thickness = 0.8.dp
     )
 }
@@ -176,16 +166,16 @@ fun GenderSelector(selected: String, onSelect: (String) -> Unit) {
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(AccentViolet.copy(alpha = 0.18f)),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Outlined.Person, contentDescription = null, tint = AccentViolet, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
 
         Spacer(Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text("Gender", color = TextSecondary, fontSize = 11.sp, letterSpacing = 0.5.sp)
+            Text("Gender", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 0.5.sp)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEach { option ->
@@ -193,15 +183,15 @@ fun GenderSelector(selected: String, onSelect: (String) -> Unit) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (isSelected) AccentViolet else GlassCard)
-                            .border(1.dp, if (isSelected) AccentViolet else GlassBorder, RoundedCornerShape(20.dp))
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                            .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
                             .clickable { onSelect(option) }
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             option,
-                            color = if (isSelected) Color.White else TextSecondary,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                         )
@@ -227,15 +217,15 @@ fun ProfileAvatar(name: String) {
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(AccentViolet, AccentCyan),
+                            colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
                             start = Offset(0f, 0f),
                             end = Offset(90f, 90f)
                         )
                     )
-                    .border(2.dp, GlassBorder, CircleShape),
+                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(initials, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(initials, color = MaterialTheme.colorScheme.onPrimary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
 
             // Edit badge
@@ -243,11 +233,11 @@ fun ProfileAvatar(name: String) {
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(AccentPink)
-                    .border(2.dp, DeepPurpleBg, CircleShape),
+                    .background(MaterialTheme.colorScheme.tertiary)
+                    .border(2.dp, MaterialTheme.colorScheme.background, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Edit, contentDescription = "Edit photo", tint = Color.White, modifier = Modifier.size(13.dp))
+                Icon(Icons.Filled.Edit, contentDescription = "Edit photo", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(13.dp))
             }
         }
 
@@ -255,11 +245,11 @@ fun ProfileAvatar(name: String) {
 
         Text(
             name.ifEmpty { "Your Name" },
-            color = TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold
         )
-        Text("Edit Profile", color = AccentViolet, fontSize = 12.sp)
+        Text("Edit Profile", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
     }
 }
 
@@ -298,7 +288,7 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
     var gender  by remember { mutableStateOf("") }
     var dob     by remember { mutableStateOf("") }
 
-    Box(modifier = Modifier.fillMaxSize().background(DeepPurpleBg)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Animated blob background
         BlobBackground()
 
@@ -306,7 +296,7 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DeepPurpleBg.copy(alpha = 0.55f))
+                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.55f))
         )
 
         Column(modifier = Modifier.fillMaxSize()) {
@@ -323,17 +313,17 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(GlassCard)
-                        .border(1.dp, GlassBorder, CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 ) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(Modifier.width(14.dp))
 
                 Text(
                     "Profile",
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -358,7 +348,7 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                 // ─── Personal Info Card ──────────────────────────────────
                 Text(
                     "Personal Info",
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     letterSpacing = 1.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -400,23 +390,23 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(AccentViolet.copy(alpha = 0.18f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Outlined.DateRange, contentDescription = null, tint = AccentViolet, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Date of Birth", color = TextSecondary, fontSize = 11.sp, letterSpacing = 0.5.sp)
+                            Text("Date of Birth", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 0.5.sp)
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 dob.ifEmpty { "DD / MM / YYYY" },
-                                color = if (dob.isEmpty()) TextSecondary.copy(alpha = 0.5f) else TextPrimary,
+                                color = if (dob.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, tint = TextSecondary)
+                        Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     GlassDivider()
@@ -430,7 +420,7 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                 // ─── Location Card ───────────────────────────────────────
                 Text(
                     "Location",
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     letterSpacing = 1.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -477,7 +467,7 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                             .fillMaxSize()
                             .background(
                                 Brush.linearGradient(
-                                    colors = listOf(AccentViolet, AccentPink),
+                                    colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary),
                                     start = Offset(0f, 0f),
                                     end = Offset(Float.MAX_VALUE, 0f)
                                 ),
@@ -486,9 +476,9 @@ fun ProfileScreen(onBack: () -> Unit = {}) {
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Save Changes", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Save Changes", color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

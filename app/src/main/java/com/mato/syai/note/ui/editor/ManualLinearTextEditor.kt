@@ -1,5 +1,6 @@
 package com.mato.syai.note.ui.editor
 
+import androidx.compose.material3.MaterialTheme
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -394,6 +395,7 @@ fun ManualLinearTextEditor(
                 )
             }
     ) {
+        val primaryColor = MaterialTheme.colorScheme.primary
         Canvas(modifier = Modifier.fillMaxSize()) {
             val layout = measuredLayout ?: return@Canvas
 
@@ -406,13 +408,12 @@ fun ManualLinearTextEditor(
                 
                 drawPath(
                     path = layout.getPathForRange(mappedMin, mappedMax),
-                    color = androidx.compose.ui.graphics.Color(0x334F46E5)
+                    color = primaryColor.copy(alpha = 0.2f)
                 )
                 
                 // Draw teardrops
                 val startCursorRect = layout.getCursorRect(mappedMin)
                 val endCursorRect = layout.getCursorRect(mappedMax)
-                val primaryColor = androidx.compose.ui.graphics.Color(0xFF4F46E5)
                 val handleRadius = 10.dp.toPx()
                 val handleYOffset = 8.dp.toPx()
                 

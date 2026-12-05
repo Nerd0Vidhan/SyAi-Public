@@ -1,5 +1,6 @@
 package com.mato.syai.step_tracker
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -20,9 +21,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 //import com.mato.syai.core.composables.StepsTracker
-import com.mato.syai.ui.theme.BrownLight
-import com.mato.syai.ui.theme.LightPurple
-import com.mato.syai.ui.theme.PurpleDark
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -82,7 +80,7 @@ fun Timer(
             text = steps,
             fontSize = 44.sp,
             fontWeight = FontWeight.Bold,
-            color = LightPurple,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.align(Alignment.Center)
         )
     }
@@ -99,9 +97,9 @@ fun CounterPreview() {
         Timer(
             steps = "75",            // Try "100", "120" etc.
             targetSteps = 1000,
-            handleColor = BrownLight,
-            inactiveBarColor = BrownLight,
-            activeBarColor = LightPurple,
+            handleColor = MaterialTheme.colorScheme.tertiary,
+            inactiveBarColor = MaterialTheme.colorScheme.tertiary,
+            activeBarColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(135.dp)
         )
     }

@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
-import com.mato.syai.ui.theme.LightPurple
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -51,7 +50,6 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.mato.syai.ui.theme.PurpleDark
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -146,7 +144,7 @@ internal fun NavGraphBuilder.moodTrackerGraph(navController: NavHostController) 
 //    Column(
 //        modifier = Modifier
 //            .fillMaxWidth()
-//            .background(Color(0xFFEFEFEF))
+//            .background(MaterialTheme.colorScheme.surfaceContainer)
 //            .padding(8.dp)
 //    ) {
 //        Text(text = "Write a journal (max 200 words)", style = MaterialTheme.typography.bodyMedium)
@@ -186,7 +184,7 @@ fun JournalInputBox(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFFEFEFEF))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp)
     ) {
         OutlinedTextField(
@@ -207,7 +205,7 @@ fun JournalInputBox(
                 .align(Alignment.End)
                 .padding(end = 12.dp, top = 4.dp),
             style = MaterialTheme.typography.labelSmall,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -267,7 +265,7 @@ fun HistoryScreen(viewModel: MoodViewModel, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp)
-                .background(Color(0xFFEFEFEF))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
             if (entry != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -303,7 +301,7 @@ fun HistoryScreen(viewModel: MoodViewModel, onBack: () -> Unit) {
                 .align(Alignment.End)
                 .padding(end = 12.dp, top = 4.dp),
             style = MaterialTheme.typography.labelSmall,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
 
@@ -358,7 +356,7 @@ fun HistoryScreen(viewModel: MoodViewModel, onBack: () -> Unit) {
 //                modifier = Modifier
 //                    .size(44.dp)
 //                    .clip(RoundedCornerShape(8.dp))
-//                    .background(if (isSelected) LightPurple else Color.LightGray)
+//                    .background(if (isSelected) LightPurple else MaterialTheme.colorScheme.surfaceContainerHighest)
 //                    .clickable { onDateSelected(date) },
 //                contentAlignment = Alignment.Center
 //            ) {
@@ -452,7 +450,7 @@ fun CalendarView(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) LightPurple else Color.LightGray)
+                        .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
                         .clickable { onDateSelected(date) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -478,16 +476,16 @@ fun MoodBurstEffect(show: Boolean, moodRes: Int?, onComplete: () -> Unit) {
 
     val particleCount = 25
     val moodColor = when (moodRes?.let(Mood::fromStorageId)) {
-        Mood.Happy -> PurpleDark
-        Mood.Sad -> LightPurple
+        Mood.Happy -> MaterialTheme.colorScheme.surface
+        Mood.Sad -> MaterialTheme.colorScheme.primary
         Mood.Angry -> Color.Red
         Mood.Love -> Color.Magenta
         Mood.Sleep -> Color.Cyan
         Mood.Party -> Color.Green
         Mood.Cry -> Color.Blue
-        Mood.Kissy -> LightPurple
+        Mood.Kissy -> MaterialTheme.colorScheme.primary
         Mood.Wink -> Color.Blue
-        else -> PurpleDark
+        else -> MaterialTheme.colorScheme.surface
     }
 
     val particles = remember {

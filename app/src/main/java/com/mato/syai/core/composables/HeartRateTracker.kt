@@ -15,12 +15,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mato.syai.R
 import com.mato.syai.core.model.FitnessItem
-import com.mato.syai.ui.theme.PurpleDark
 
 class FitnessTracker: TrackerInterface{
     override fun SquarePreview(): @Composable () -> Unit = {
         SquareCard {
-            Column(modifier = Modifier.padding(8.dp).background(MaterialTheme.colorScheme.primary)) {
+            Column(modifier = Modifier.padding(8.dp).background(MaterialTheme.colorScheme.surfaceContainer)) {
 //                Image(
 //                    painter = painterResource(id = R.drawable.heart),
 //                    contentDescription = null,

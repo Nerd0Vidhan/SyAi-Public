@@ -1,5 +1,6 @@
 package com.mato.syai.profile
 
+import com.mato.syai.ui.theme.SyAiWordmark
 import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -168,7 +169,7 @@ fun LoginScreen(
                         cameraDistance = 12f * density
                     },
                 cornerRadius = 24.dp,
-                glassTintColor = Color(0x11000000).copy(alpha = 0.55f)
+                glassTintColor = MaterialTheme.colorScheme.surfaceContainer
             ) {
 
                 if (rotation <= 90f) {
@@ -305,7 +306,7 @@ fun EmailLoginContent(
         ) {
             Text(
                 text = "Phone Login",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 13.sp,
                 modifier = Modifier.clickable { onSwitchToPhoneMode() },
                 fontStyle = FontStyle.Italic,
@@ -315,7 +316,7 @@ fun EmailLoginContent(
             if (!isSignupMode) {
                 Text(
                     text = "Forgot Password?",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.clickable {
                         if (email.isEmpty()) Toast.makeText(context, "Enter email first", Toast.LENGTH_SHORT).show()
                         else onForgotPasswordClick()
@@ -347,7 +348,7 @@ fun EmailLoginContent(
         // Toggle Text
         Text(
             text = if (isSignupMode) "Already have an account? Login" else "Create new account",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 15.sp,
             modifier = Modifier.clickable { onToggleSignupMode() }
         )
@@ -356,11 +357,7 @@ fun EmailLoginContent(
 
 @Composable
 fun LogoAndHeader() {
-    Image(
-        painter = painterResource(R.drawable.syai),
-        contentDescription = "App Logo",
-        modifier = Modifier.size(100.dp)
-    )
+    SyAiWordmark(Modifier.size(100.dp))
 }
 
 @Composable
@@ -426,7 +423,7 @@ fun ActionButton(
         if (isLoading) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
         } else {
-            Text(text = text, color = Color.White, fontSize = 16.sp)
+            Text(text = text, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 16.sp)
         }
     }
 }
@@ -567,7 +564,7 @@ fun PhoneLoginContent(
                     },
                     shape = RoundedCornerShape(50), // Pill shape
                     // Dark background to "Mask" the border line behind it
-                    color = Color(0xFF1E1033),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
                     modifier = Modifier.height(28.dp)
                 ) {
@@ -685,7 +682,7 @@ fun PhoneLoginContent(
 
         Text(
             text = "Login with Email",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 15.sp,
             modifier = Modifier.clickable { onSwitchToEmailMode() },
             textDecoration = TextDecoration.Underline
@@ -835,7 +832,7 @@ fun OtpVisualBox(
                 modifier = Modifier
                     .height(20.dp)
                     .width(2.dp)
-                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = cursorAlpha))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = cursorAlpha))
             )
         }
     }

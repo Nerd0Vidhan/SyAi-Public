@@ -1,5 +1,6 @@
 package com.mato.syai.note.ui.editor
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mato.syai.note.domain.local.model.BulletListStyle
@@ -37,37 +37,37 @@ fun ListToolSubToolbar(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             IconButton(onClick = { onMarkerSelect(ListMarker.BULLET, null, BulletListStyle.DISC) }) {
-                Icon(Icons.Default.FormatListBulleted, "Bullet", tint = Color.White)
+                Icon(Icons.Default.FormatListBulleted, "Bullet", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.BULLET, null, BulletListStyle.CIRCLE) }) {
-                Icon(Icons.Default.RadioButtonUnchecked, "Circle bullet", tint = Color.White)
+                Icon(Icons.Default.RadioButtonUnchecked, "Circle bullet", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.BULLET, null, BulletListStyle.SQUARE) }) {
-                Icon(Icons.Default.Stop, "Square bullet", tint = Color.White)
+                Icon(Icons.Default.Stop, "Square bullet", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.DASH, null, BulletListStyle.DASH) }) {
-                Icon(Icons.Default.Remove, "Dash bullet", tint = Color.White)
+                Icon(Icons.Default.Remove, "Dash bullet", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.STAR, null, null) }) {
-                Icon(Icons.Default.Star, "Star bullet", tint = Color.White)
+                Icon(Icons.Default.Star, "Star bullet", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.NUMBER, OrderedListStyle.DIGITS, null) }) {
-                Icon(Icons.Default.FormatListNumbered, "Numbered", tint = Color.White)
+                Icon(Icons.Default.FormatListNumbered, "Numbered", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.NUMBER, OrderedListStyle.LOWER_ALPHA, null) }) {
-                Text("ab", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("ab", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.ROMAN, OrderedListStyle.UPPER_ROMAN, null) }) {
-                Text("IV", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("IV", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = { onMarkerSelect(ListMarker.CHECKBOX, null, null) }) {
-                Icon(Icons.Default.CheckBox, "Checkbox", tint = Color.White)
+                Icon(Icons.Default.CheckBox, "Checkbox", tint = MaterialTheme.colorScheme.onSurface)
             }
             IconButton(onClick = { onIndentChange(-1) }) {
-                Text("<", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("<", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
             IconButton(onClick = { onIndentChange(1) }) {
-                Text(">", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(">", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
             }
         }
     }

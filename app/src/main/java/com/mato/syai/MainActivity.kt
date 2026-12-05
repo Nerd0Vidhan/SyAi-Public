@@ -8,7 +8,15 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.SystemBarStyle
+import com.mato.syai.ui.theme.syncLauncherIcon
+import com.mato.syai.ui.theme.SyAiPalette
+import com.mato.syai.presentation.theme.ThemeViewModel
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -32,13 +40,31 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val themeViewModel by viewModels<ThemeViewModel>()
+    private val notificationIntent = androidx.compose.runtime.mutableStateOf<Intent?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        notificationIntent.value = intent
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Some launchers close the foreground task when its previous icon is disabled.
+        // Apply the saved appearance in Compose immediately, and change the icon after leaving.
+        if (!isChangingConfigurations) {
+            themeViewModel.themeState.value?.let { selected ->
+                syncLauncherIcon(applicationContext, selected.palette, selected.themeMode)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) notificationIntent.value = intent
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
             LaunchedEffect(Unit) {
@@ -51,19 +77,33 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            AppTheme {
+            val theme by themeViewModel.themeState.collectAsState()
+            val selected = theme ?: return@setContent
+            AppTheme(selected.palette, selected.themeMode) {
+                val lightBars = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = lightBars
+                        isAppearanceLightNavigationBars = lightBars
+                    }
+                }
                 val navController = rememberNavController()
                 val globalSnackbarState = remember { GlobalSnackbarState() }
 
                 // Handle notification intent
-                LaunchedEffect(intent) {
-                    val openNote = intent?.getBooleanExtra("OPEN_NOTE", false) ?: false
-                    val noteId = intent?.getLongExtra("NOTE_ID", -1L) ?: -1L
-                    if (openNote && noteId != -1L) {
-                        // Delay slightly to allow splash/home to load if needed
-                        // or just navigate directly
+                LaunchedEffect(notificationIntent.value) {
+                    val request = notificationIntent.value ?: return@LaunchedEffect
+                    if (!request.getBooleanExtra("OPEN_NOTE", false)) return@LaunchedEffect
+                    val noteId = request.getLongExtra("NOTE_ID", -1)
+                    if (noteId < 0) return@LaunchedEffect
+                    val entry = navController.currentBackStackEntry
+                    if (entry?.destination?.route != "note_editor/{noteId}" || entry.arguments?.getLong("noteId") != noteId) {
                         navController.navigate("note_editor_flow/$noteId")
                     }
+                    request.getStringExtra("MODEL_PAGE")?.let { page ->
+                        navController.currentBackStackEntry?.savedStateHandle?.set("modelTarget", listOf(page, request.data?.lastPathSegment.orEmpty()))
+                    }
+                    notificationIntent.value = null
                 }
 
                 CompositionLocalProvider(LocalGlobalSnackbar provides globalSnackbarState) {
@@ -84,5 +124,5 @@ class MainActivity : ComponentActivity() {
 
 data class ThemeState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = false
+    val palette: SyAiPalette = SyAiPalette.ROYAL_ECLIPSE
 )

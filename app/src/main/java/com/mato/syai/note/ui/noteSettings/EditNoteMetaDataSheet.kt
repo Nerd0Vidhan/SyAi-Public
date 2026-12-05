@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,7 +39,6 @@ import com.mato.syai.note.domain.local.model.Note
 import com.mato.syai.note.ui.editor.NoteEditorViewModel
 import com.mato.syai.note.utils.OutlinedTextFieldStyled
 import com.mato.syai.note.utils.SliderStyled
-import com.mato.syai.ui.theme.AuraPurple
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,8 +56,8 @@ fun EditNoteMetadataSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = Color.Gray) }
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurfaceVariant) }
     ) {
         Column(
             modifier = Modifier
@@ -97,7 +95,7 @@ fun EditNoteMetadataSheet(
 
             Button(
                 onClick = { viewModel.exportToPdf(context) },
-                colors = ButtonDefaults.buttonColors(containerColor = AuraPurple),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Default.PictureAsPdf, null)
@@ -116,7 +114,7 @@ fun EditNoteMetadataSheet(
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
-                    Text("Save Changes", color = MaterialTheme.colorScheme.primary)
+                    Text("Save Changes", color = MaterialTheme.colorScheme.onSecondary)
                 }
             }
             Spacer(Modifier.height(32.dp))

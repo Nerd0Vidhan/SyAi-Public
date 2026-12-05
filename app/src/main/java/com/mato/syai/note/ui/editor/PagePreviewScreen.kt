@@ -84,15 +84,15 @@ fun PagePreviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Page Preview", color = Color.White) },
+                title = { Text("Page Preview", color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.refreshAllPreviews(context) }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.onSurface)
                     }
                     TextButton(onClick = {
                         isEditMode = !isEditMode
@@ -101,10 +101,10 @@ fun PagePreviewScreen(
                         Text(if (isEditMode) "Done" else "Edit", color = MaterialTheme.colorScheme.secondary)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         },
-        containerColor = MaterialTheme.colorScheme.primary,
+        containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
             AnimatedVisibility(
                 visible = selectedPages.isNotEmpty(),
@@ -465,18 +465,18 @@ fun PagePreviewItem(
             shadowElevation = 0.dp,
         ) {
             GlassEffect(
-                glassTintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f),
+                glassTintColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.background(Color.Transparent)
             ) {
                 DropdownMenuItem(
-                    text = { Text("Edit Page Settings",color = Color.Black) },
+                    text = { Text("Edit Page Settings",color = MaterialTheme.colorScheme.onSurface) },
                     onClick = { showMenu = false; onSettings() },
-                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = Color.Black) }
+                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
                 )
                 DropdownMenuItem(
-                    text = { Text("Reset Page",color = Color.Black) },
+                    text = { Text("Reset Page",color = MaterialTheme.colorScheme.onSurface) },
                     onClick = { showMenu = false; onReset() },
-                    leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.Black) }
+                    leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
                 )
                 if (pageCount > 1) {
                     DropdownMenuItem(

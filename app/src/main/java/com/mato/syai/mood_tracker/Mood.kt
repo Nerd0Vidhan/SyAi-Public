@@ -1,5 +1,7 @@
 package com.mato.syai.mood_tracker
 
+import com.mato.syai.ui.theme.themedArtwork
+import com.mato.syai.ui.theme.artworkColors
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.compose.foundation.Image
@@ -41,12 +43,12 @@ internal enum class Mood(val storageId: Int, @RawRes val animation: Int, @Drawab
 internal fun MoodAnimation(mood: Mood, modifier: Modifier = Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(mood.animation))
     if (composition == null) {
-        Image(painterResource(mood.preview), mood.name, modifier)
+        Image(painterResource(mood.preview), mood.name, modifier, colorFilter = artworkColors())
     } else {
         LottieAnimation(
             composition = composition,
             iterations = LottieConstants.IterateForever,
-            modifier = modifier.semantics { contentDescription = mood.name }
+            modifier = modifier.themedArtwork().semantics { contentDescription = mood.name }
         )
     }
 }
@@ -54,5 +56,5 @@ internal fun MoodAnimation(mood: Mood, modifier: Modifier = Modifier) {
 @Composable
 internal fun MoodPreview(storageId: Int, modifier: Modifier = Modifier) {
     val mood = Mood.fromStorageId(storageId) ?: return
-    Image(painterResource(mood.preview), mood.name, modifier)
+    Image(painterResource(mood.preview), mood.name, modifier, colorFilter = artworkColors())
 }

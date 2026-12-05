@@ -1,5 +1,17 @@
 package com.mato.syai.presentation.bottomnavigation
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.*
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.mato.syai.R
+import com.mato.syai.presentation.navigation.HomeTab
+import com.mato.syai.presentation.navigation.selectTab
+import com.mato.syai.ui.theme.LocalPalette
+import com.mato.syai.ui.theme.SyAiPalette
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect
@@ -32,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.mato.syai.ui.theme.WhitePurple
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -50,6 +61,36 @@ fun BottomFabGroup(navController: NavController,parentNavController: NavControll
         animationSpec = tween(durationMillis = 400, easing = LinearEasing)
     )
 
+    val entry by navController.currentBackStackEntryAsState()
+    val showReferenceDock = entry?.destination?.route == HomeTab.Dashboard.route &&
+        LocalPalette.current == SyAiPalette.COSMIC_EMBER && MaterialTheme.colorScheme.background.luminance() > .5f
+    if (showReferenceDock && !isMenuExtended.value && fabAnimationProgress == 0f) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            val background = MaterialTheme.colorScheme.background
+            Spacer(Modifier.fillMaxWidth().height(100.dp).background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to background.copy(alpha = 0f), .18f to background, 1f to background
+                )
+            ))
+            Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.figma_dashboard_dock), null, Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds)
+                Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(70.dp)) {
+                    listOf(HomeTab.Dashboard, HomeTab.Notes, null, HomeTab.Tools, HomeTab.Ai).forEach { tab ->
+                        val target = Modifier.weight(1f).fillMaxHeight()
+                        if (tab == null) {
+                            Box(target.clickable(role = Role.Button) { isMenuExtended.value = true }
+                                .semantics { contentDescription = "Open actions" })
+                        } else {
+                            Box(target.selectable(tab == HomeTab.Dashboard, role = Role.Tab) { navController.selectTab(tab) }
+                                .semantics { contentDescription = tab.label })
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     val renderEffect = getRenderEffect().asComposeRenderEffect()
         Box(
             Modifier
@@ -166,7 +207,7 @@ fun AnimatedFab(
     modifier: Modifier,
     icon: ImageVector? = null,
     opacity: Float = 1f,
-    backgroundColor: Color = WhitePurple,
+    backgroundColor: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit = {}
 ) {
     FloatingActionButton(
@@ -180,7 +221,7 @@ fun AnimatedFab(
             Icon(
                 imageVector = it,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = opacity)
+                tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = opacity)
             )
         }
     }

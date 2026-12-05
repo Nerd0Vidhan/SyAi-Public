@@ -1,5 +1,6 @@
 package com.mato.syai.ai_assistant
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,8 +43,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mato.syai.ui.theme.BrownLight
-import com.mato.syai.ui.theme.PurpleDark
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +53,7 @@ fun Msg(viewModel: GeminiTextViewModel = viewModel()){
         modifier = Modifier
             .padding(horizontal = 10.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(56.dp))
-            .background(Color(0xFFAA8BEF))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
@@ -65,7 +64,7 @@ fun Msg(viewModel: GeminiTextViewModel = viewModel()){
             Icon(
                 imageVector = Icons.Default.CameraAlt,
                 contentDescription = "Open Camera",
-                tint = PurpleDark
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
 
@@ -90,7 +89,7 @@ fun Msg(viewModel: GeminiTextViewModel = viewModel()){
             Icon(
                 imageVector = Icons.Default.Attachment,
                 contentDescription = "Attachment",
-                tint = PurpleDark
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
 
@@ -98,7 +97,7 @@ fun Msg(viewModel: GeminiTextViewModel = viewModel()){
             Icon(
                 imageVector = Icons.Default.Mic,
                 contentDescription = "Voice Input",
-                tint = PurpleDark
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
 
@@ -108,7 +107,7 @@ fun Msg(viewModel: GeminiTextViewModel = viewModel()){
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Send,
                 contentDescription = "Send Message",
-                tint = PurpleDark
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
@@ -146,12 +145,12 @@ fun MainAssistantScreen(viewModel: GeminiTextViewModel = viewModel()) {
                         text = message.text,
                         modifier = Modifier
                             .padding(6.dp)
-                            .background(PurpleDark, RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp))
                             .padding(12.dp)
                             .widthIn(max = 250.dp),
                         style = TextStyle(
                             fontSize = 20.sp,
-                            color = BrownLight
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                     )
                 }

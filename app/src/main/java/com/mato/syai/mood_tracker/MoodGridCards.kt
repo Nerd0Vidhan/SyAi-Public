@@ -1,5 +1,6 @@
 package com.mato.syai.mood_tracker
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
-import com.mato.syai.ui.theme.LightPurple
-import com.mato.syai.ui.theme.WhitePurple
 
 @Composable
 fun MoodGrid(selectedMoodRes: Int?, onMoodSelected: (Int) -> Unit) {
@@ -43,7 +42,7 @@ fun MoodGrid(selectedMoodRes: Int?, onMoodSelected: (Int) -> Unit) {
                 MoodAnimation(
                     mood = mood,
                     modifier = Modifier
-                        .background(if (isSelected) WhitePurple else LightPurple).fillMaxSize()
+                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer).fillMaxSize()
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.mato.syai.tools
 
+import com.mato.syai.ui.theme.artworkColors
 import com.mato.syai.presentation.bottomnavigation.bottomBarSpace
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,12 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mato.syai.R
-import com.mato.syai.ui.theme.BrownLight
 
 data class ToolItem(val id: Int, val route: String)
 
@@ -81,7 +80,7 @@ fun ToolsScreen(onOpenTool: (String) -> Unit) {
                             indication = ripple(
                                 bounded = true, // or false for unbounded ripple
                                 radius = 200.dp, // custom ripple radius
-                                color = Color.Black // custom ripple color
+                                color = MaterialTheme.colorScheme.onSurface
                             ),
                         ) {
                             onOpenTool(tool.route)
@@ -91,7 +90,7 @@ fun ToolsScreen(onOpenTool: (String) -> Unit) {
                 ) {
                     Column(
                         modifier = Modifier
-                            .background(BrownLight)
+                            .background(MaterialTheme.colorScheme.tertiaryContainer)
                             .fillMaxSize()
                             .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,6 +99,7 @@ fun ToolsScreen(onOpenTool: (String) -> Unit) {
 
                         Image(
                             painter = painterResource(id = tool.id),
+                            colorFilter = artworkColors(),
                             contentDescription = tool.route,
                             contentScale = ContentScale.FillBounds
                         )

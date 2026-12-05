@@ -15,6 +15,7 @@ plugins {
 android {
     namespace = "com.mato.syai"
     compileSdk = 36
+    androidResources.noCompress += "gguf"
 
 
     val localProperties = Properties()
@@ -87,6 +88,7 @@ protobuf {
     }
 }
 dependencies {
+    implementation("dev.ffmpegkit-maintained:llama-android:0.1.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)

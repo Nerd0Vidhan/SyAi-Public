@@ -45,7 +45,7 @@ class HomeTabNavigationTest {
 
         compose.onNodeWithContentDescription("Dashboard").assertIsSelected()
         compose.onNodeWithContentDescription("Notes").assertIsDisplayed()
-        compose.onNodeWithText("Coming Soon").assertIsDisplayed()
+        compose.onNodeWithText("Your space.").assertIsDisplayed()
         compose.onNodeWithContentDescription("Tools").performClick()
         // The mood grid continuously animates. Drive navigation transitions explicitly.
         compose.mainClock.autoAdvance = false

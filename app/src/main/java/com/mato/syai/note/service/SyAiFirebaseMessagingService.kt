@@ -85,7 +85,7 @@ class SyAiFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.syai_square_vector_logo)
+            .setSmallIcon(R.drawable.syai_mark)
             .setContentTitle("Image Ready")
             .setContentText("Your generated image is ready to be added to your note.")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

@@ -20,14 +20,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mato.syai.ui.theme.WhitePurple
 
 @Composable
 fun SettingsActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    color: Color = WhitePurple,
+    color: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit
 ) {
 

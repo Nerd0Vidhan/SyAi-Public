@@ -64,7 +64,7 @@ fun ChatLayout(modifier: Modifier){
                     .widthIn(max = 250.dp),
                 style = TextStyle(
                     fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -82,7 +82,7 @@ fun ChatLayout(modifier: Modifier){
                     .widthIn(max = 250.dp),
                 style = TextStyle(
                     fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }

@@ -1,0 +1,71 @@
+package com.mato.syai
+
+import android.content.Intent
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.mato.syai.data.settings.SettingsDataStore
+import com.mato.syai.presentation.settings.ThemeMode
+import com.mato.syai.ui.theme.SyAiPalette
+import com.mato.syai.ui.theme.launcherComponent
+import com.mato.syai.ui.theme.syncLauncherIcon
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+
+class SettingsThemeSwitchTest {
+    @get:Rule val compose = createEmptyComposeRule()
+
+    @Test fun changingPaletteAndModeFromLauncherKeepsSettingsOpen() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val settings = SettingsDataStore(context)
+        val palette = runBlocking { settings.paletteFlow.first() }
+        val mode = runBlocking { settings.themeModeFlow.first() }
+        val otherPalette = SyAiPalette.entries.first { it != palette }
+        val otherMode = if (mode == ThemeMode.LIGHT) ThemeMode.DARK else ThemeMode.LIGHT
+        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            .setPackage(context.packageName)
+        fun activeEntry() = context.packageManager.queryIntentActivities(launcherIntent, 0).singleOrNull()?.let {
+            android.content.ComponentName(context.packageName, it.activityInfo.name)
+        }
+        fun awaitAlias(selected: SyAiPalette, display: ThemeMode) {
+            compose.waitUntil(10_000) {
+                activeEntry() == launcherComponent(context, selected, display)
+            }
+        }
+        fun choose(label: String) {
+            compose.onNodeWithText(label).performScrollTo().performClick()
+        }
+        try {
+            val entry = requireNotNull(activeEntry())
+            context.startActivity(Intent.makeMainActivity(entry).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            compose.waitUntil(20_000) {
+                if (automation.rootInActiveWindow?.packageName == "com.android.settings") {
+                    automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                }
+                compose.onAllNodesWithContentDescription("Menu").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription("Menu").performClick()
+            compose.onNodeWithText("Settings").performClick()
+            choose(otherPalette.displayName)
+            compose.onNodeWithText(otherPalette.displayName).assertIsSelected()
+            choose(otherMode.displayName)
+            compose.onNodeWithText(otherMode.displayName).assertIsSelected()
+            automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
+            awaitAlias(otherPalette, otherMode)
+            context.startActivity(Intent.makeMainActivity(requireNotNull(activeEntry())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Display mode").fetchSemanticsNodes().isNotEmpty() }
+            choose(mode.displayName)
+            choose(palette.displayName)
+            compose.onNodeWithText(palette.displayName).assertIsSelected()
+        } finally {
+            runBlocking {
+                settings.setThemeMode(mode)
+                settings.setPalette(palette)
+            }
+            syncLauncherIcon(context, palette, mode)
+        }
+    }
+}

@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mato.syai.ui.theme.WhitePurple
 
 
 @Composable
@@ -54,7 +53,7 @@ fun SettingsSwitchRow(
         Icon(
             icon,
             null,
-            tint = WhitePurple,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(24.dp)
         )
 
@@ -64,7 +63,7 @@ fun SettingsSwitchRow(
             modifier = Modifier.weight(1f)
         ) {
 
-            Text(title, fontWeight = FontWeight.SemiBold, color = WhitePurple)
+            Text(title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
             Text(
                 subtitle,

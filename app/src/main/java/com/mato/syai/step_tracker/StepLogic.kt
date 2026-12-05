@@ -1,5 +1,6 @@
 package com.mato.syai.step_tracker
 
+import androidx.compose.material3.MaterialTheme
 import android.app.Application
 import android.content.Context
 import android.hardware.Sensor
@@ -12,9 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mato.syai.ui.theme.BrownLight
-import com.mato.syai.ui.theme.LightPurple
-import com.mato.syai.ui.theme.PurpleDark
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -42,15 +40,15 @@ fun StepCounterScreen() {
             Text(
                 "Step counter sensor not available on this device.",
                 fontSize = 25.sp,
-                color = LightPurple
+                color = MaterialTheme.colorScheme.primary
             )
         } else {
             Timer(
                 steps = stepCount.toString(),
                 targetSteps = 100,
-                handleColor = BrownLight,
-                inactiveBarColor = BrownLight,
-                activeBarColor = LightPurple,
+                handleColor = MaterialTheme.colorScheme.tertiary,
+                inactiveBarColor = MaterialTheme.colorScheme.tertiary,
+                activeBarColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(135.dp)
             )
         }
