@@ -1085,6 +1085,7 @@ fun NotePage(
         modifier = Modifier
             .fillMaxWidth(0.92f)
             .aspectRatio(1 / page.ratio)
+            .clip(RoundedCornerShape(6.dp))
             .background(Color(page.backgroundColor), RoundedCornerShape(6.dp))
             .border(
                 width = if (page.borderStyle.isVisible) PageUnitConverter.pointsToDp(
@@ -1234,6 +1235,7 @@ fun NotePage(
                                 widthPoints = contentWidthPoints,
                                 uiScale = pageScaleX,
                                 maxHeightPoints = remainingHeightPoints,
+                                editingEnabled = !state.isViewOnly && state.activeTool == ActiveTool.LINEAR_TEXT,
                                 isSelected = state.selectedLinearPageId == page.pageId && state.activeTool == ActiveTool.LINEAR_TEXT && !state.isViewOnly && state.activeLinearTextId == entry.id,
                                 activeStyle = state.textStyle,
                                 selection = state.globalSelection,
@@ -1315,6 +1317,7 @@ fun NotePage(
                                     widthPoints = contentWidthPoints,
                                     uiScale = pageScaleX,
                                     maxHeightPoints = remainingHeightPoints,
+                                    editingEnabled = !state.isViewOnly && state.activeTool.allowsListTyping(),
                                     isSelected = state.selectedObjectId == obj.id,
                                     activeItemId = state.activeListItemId,
                                     activeStyle = state.textStyle,
@@ -1675,6 +1678,7 @@ fun RenderObject(
                 RenderListRecursive(
                     payload = payload,
                     widthPoints = obj.bounds.width - 30f,
+                    editingEnabled = !isViewOnly && activeTool.allowsListTyping(),
                     uiScale = pageScaleX,
                     isSelected = isSelected && !isViewOnly,
                     activeStyle = viewModel.uiState.value.textStyle,
@@ -1699,7 +1703,7 @@ fun RenderObject(
                 pageIndex,
                 obj,
                 isSelected,
-                isViewOnly,
+                !isViewOnly && activeTool == ActiveTool.TEXT,
                 viewModel,
                 pageScaleX
             )
@@ -1736,6 +1740,7 @@ fun RenderObject(
                                     style = viewModel.uiState.value.textStyle
                                 ),
                                 widthPoints = obj.bounds.width - 36f,
+                                editingEnabled = !isViewOnly && activeTool.allowsListTyping(),
                                 uiScale = pageScaleX,
                                 isSelected = isSelected && !isViewOnly,
                                 activeStyle = viewModel.uiState.value.textStyle,
@@ -1770,12 +1775,14 @@ fun RenderObject(
     }
 }
 
+private fun ActiveTool.allowsListTyping() = this == ActiveTool.LINEAR_TEXT || this == ActiveTool.LIST || this == ActiveTool.TEXT
+
 @Composable
 fun RenderTextBlock(
     pageIndex: Int,
     obj: NoteObject,
     isSelected: Boolean,
-    isViewOnly: Boolean,
+    editingEnabled: Boolean,
     viewModel: NoteEditorViewModel,
     pageScale: Float
 ) {
@@ -1784,7 +1791,8 @@ fun RenderTextBlock(
         payload = payload,
         widthPoints = obj.bounds.width,
         uiScale = pageScale,
-        isSelected = isSelected && !isViewOnly,
+        editingEnabled = editingEnabled,
+        isSelected = isSelected,
         activeStyle = viewModel.uiState.value.textStyle,
         selection = viewModel.uiState.value.globalSelection,
         onTextChange = { newText, newSpans ->
@@ -1913,31 +1921,32 @@ fun EditorBottomToolbar(
                 
                 Spacer(modifier = Modifier.width(8.dp))
                 
-                ToolbarIcon(Icons.Default.EditNote, state.activeTool == ActiveTool.LINEAR_TEXT) {
+                ToolbarIcon(Icons.Default.EditNote, "Page writing", state.activeTool == ActiveTool.LINEAR_TEXT) {
                     onToolSelect(ActiveTool.LINEAR_TEXT)
                 }
-                ToolbarIcon(Icons.Default.NearMe, state.activeTool == ActiveTool.SELECT) {
+                ToolbarIcon(Icons.Default.NearMe, "Select objects", state.activeTool == ActiveTool.SELECT) {
                     onToolSelect(ActiveTool.SELECT)
                 }
-                ToolbarIcon(Icons.Default.TextFields, state.activeTool == ActiveTool.TEXT) {
+                ToolbarIcon(Icons.Default.TextFields, "Text block", state.activeTool == ActiveTool.TEXT) {
                     onToolSelect(ActiveTool.TEXT)
                 }
-                ToolbarIcon(Icons.Default.Brush, state.activeTool == ActiveTool.DRAW) {
+                ToolbarIcon(Icons.Default.Brush, "Draw", state.activeTool == ActiveTool.DRAW) {
                     onToolSelect(ActiveTool.DRAW)
                 }
-                ToolbarIcon(Icons.Default.Image, state.activeTool == ActiveTool.IMAGE_PICKER) {
-//                    onToolSelect(ActiveTool.IMAGE_PICKER)
+                ToolbarIcon(Icons.Default.Image, "Insert image", state.activeTool == ActiveTool.IMAGE_PICKER) {
+                    onToolSelect(ActiveTool.IMAGE_PICKER)
                     onImagePicker()
                 }
-                ToolbarIcon(Icons.Default.Checklist, state.activeTool == ActiveTool.LIST) {
-                    showListOptions = !showListOptions
+                ToolbarIcon(Icons.Default.Checklist, "List options", state.activeTool == ActiveTool.LIST) {
+                    if (state.activeTool == ActiveTool.LINEAR_TEXT) showListOptions = !showListOptions
+                    else onToolSelect(ActiveTool.LIST)
                 }
-                ToolbarIcon(Icons.Default.AutoAwesome, state.activeTool == ActiveTool.AI_TOOL) {
+                ToolbarIcon(Icons.Default.AutoAwesome, "AI tools", state.activeTool == ActiveTool.AI_TOOL) {
                     onToolSelect(ActiveTool.AI_TOOL)
                 }
                 if (state.selectedObjectId != null) {
 
-                    ToolbarIcon(Icons.Default.Delete, false) {
+                    ToolbarIcon(Icons.Default.Delete, "Delete selection", false) {
                         onDelete()
                     }
                 }
@@ -1949,6 +1958,7 @@ fun EditorBottomToolbar(
 @Composable
 fun ToolbarIcon(
     icon: ImageVector,
+    label: String,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -1964,7 +1974,7 @@ fun ToolbarIcon(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = label,
                 tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
             )
         }
@@ -2009,7 +2019,7 @@ fun DrawToolSubToolbar(
                 .height(24.dp)
                 .width(2.dp), color = MaterialTheme.colorScheme.onSurface)
 
-            ToolbarIcon(Icons.Default.Remove, true) {
+            ToolbarIcon(Icons.Default.Remove, "Decrease stroke width", true) {
                 onWidthChange((width - 1f).coerceAtLeast(2f))
             }
             Spacer(modifier=Modifier.width(6.dp))
@@ -2034,7 +2044,7 @@ fun DrawToolSubToolbar(
                 }
             }
             Spacer(modifier=Modifier.width(6.dp))
-            ToolbarIcon(Icons.Default.Add, true) {
+            ToolbarIcon(Icons.Default.Add, "Increase stroke width", true) {
                 onWidthChange((width + 1f).coerceAtMost(40f))
             }
 
@@ -2046,19 +2056,19 @@ fun DrawToolSubToolbar(
 
             Spacer(modifier=Modifier.width(6.dp))
 
-            ToolbarIcon(Icons.Default.Edit, brushStyle == BrushStyle.PEN) {
+            ToolbarIcon(Icons.Default.Edit, "Pen", brushStyle == BrushStyle.PEN) {
                 onBrushStyleChange(BrushStyle.PEN)
             }
-            ToolbarIcon(Icons.Default.Create, brushStyle == BrushStyle.PENCIL) {
+            ToolbarIcon(Icons.Default.Create, "Pencil", brushStyle == BrushStyle.PENCIL) {
                 onBrushStyleChange(BrushStyle.PENCIL)
             }
-            ToolbarIcon(Icons.Default.Brush, brushStyle == BrushStyle.MARKER) {
+            ToolbarIcon(Icons.Default.Brush, "Marker", brushStyle == BrushStyle.MARKER) {
                 onBrushStyleChange(BrushStyle.MARKER)
             }
-            ToolbarIcon(Icons.Default.FormatPaint, brushStyle == BrushStyle.HIGHLIGHTER) {
+            ToolbarIcon(Icons.Default.FormatPaint, "Highlighter", brushStyle == BrushStyle.HIGHLIGHTER) {
                 onBrushStyleChange(BrushStyle.HIGHLIGHTER)
             }
-            ToolbarIcon(Icons.Default.Clear, brushStyle == BrushStyle.ERASER) {
+            ToolbarIcon(Icons.Default.Clear, "Eraser", brushStyle == BrushStyle.ERASER) {
                 onBrushStyleChange(BrushStyle.ERASER)
             }
 

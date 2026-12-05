@@ -110,6 +110,7 @@ fun ManualLinearTextEditor(
     widthPoints: Float,
     uiScale: Float = 1f,
     maxHeightPoints: Float? = null,
+    editingEnabled: Boolean,
     isSelected: Boolean,
     activeStyle: TextStyleData,
     selection: TextRange? = null,
@@ -149,7 +150,7 @@ fun ManualLinearTextEditor(
     }
 
     LaunchedEffect(selection, payload.text, isSelected) {
-        if (!isSelected || selection == null) return@LaunchedEffect
+        if (!editingEnabled || !isSelected || selection == null) return@LaunchedEffect
         val currentTextLength = max(payload.text.length, hiddenInput.text.removePrefix("\u200B").length)
         val normalized = TextRange(
             start = (selection.start + 1).coerceIn(1, currentTextLength + 1),
@@ -176,8 +177,8 @@ fun ManualLinearTextEditor(
         label = "cursorAlpha"
     )
 
-    LaunchedEffect(isSelected) {
-        if (isSelected) {
+    LaunchedEffect(isSelected, editingEnabled) {
+        if (editingEnabled && isSelected) {
             focusRequester.requestFocus()
             keyboardController?.show()
         } else {
@@ -310,7 +311,7 @@ fun ManualLinearTextEditor(
             }
             .onKeyEvent { keyEvent ->
                 if (
-                    keyEvent.type == KeyEventType.KeyDown &&
+                    editingEnabled && keyEvent.type == KeyEventType.KeyDown &&
                     keyEvent.key == Key.Backspace &&
                     hiddenInput.text.isEmpty()
                 ) {
@@ -318,7 +319,8 @@ fun ManualLinearTextEditor(
                     true
                 } else false
             }
-            .pointerInput(payload.text, isSelected) {
+            .pointerInput(payload.text, isSelected, editingEnabled) {
+                if (!editingEnabled) return@pointerInput
                 detectTapGestures(
                     onTap = { offset ->
                         val layout = latestLayout ?: return@detectTapGestures
@@ -344,7 +346,8 @@ fun ManualLinearTextEditor(
                     }
                 )
             }
-            .pointerInput(payload.text) {
+            .pointerInput(payload.text, editingEnabled) {
+                if (!editingEnabled) return@pointerInput
                 var dragTarget: SelectionDragTarget? = null
                 detectDragGestures(
                     onDragStart = { start ->
@@ -378,7 +381,8 @@ fun ManualLinearTextEditor(
                     onDragCancel = { dragTarget = null }
                 )
             }
-            .pointerInput(payload.text) {
+            .pointerInput(payload.text, editingEnabled) {
+                if (!editingEnabled) return@pointerInput
                 detectDragGesturesAfterLongPress(
                     onDragStart = { start ->
                         val layout = latestLayout ?: return@detectDragGesturesAfterLongPress
@@ -396,11 +400,11 @@ fun ManualLinearTextEditor(
             }
     ) {
         val primaryColor = MaterialTheme.colorScheme.primary
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.matchParentSize()) {
             val layout = measuredLayout ?: return@Canvas
 
             val selection = hiddenInput.selection
-            if (!selection.collapsed) {
+            if (editingEnabled && isSelected && !selection.collapsed) {
                 val minSelection = selection.min
                 val maxSelection = selection.max
                 val mappedMin = (minSelection - 1).coerceAtLeast(0)
@@ -446,7 +450,7 @@ fun ManualLinearTextEditor(
 
             drawText(layout)
 
-            if (isSelected && isFocused && selection.collapsed) {
+            if (editingEnabled && isSelected && isFocused && selection.collapsed) {
                 val mappedIndex = (selection.start - 1).coerceAtLeast(0)
                 val cursorRect = layout.getCursorRect(mappedIndex)
                 drawLine(
@@ -458,7 +462,7 @@ fun ManualLinearTextEditor(
             }
         }
 
-        CompositionLocalProvider(LocalTextToolbar provides NoOpTextToolbar) {
+        if (editingEnabled) CompositionLocalProvider(LocalTextToolbar provides NoOpTextToolbar) {
             BasicTextField(
                 value = hiddenInput,
                 onValueChange = { newValue ->

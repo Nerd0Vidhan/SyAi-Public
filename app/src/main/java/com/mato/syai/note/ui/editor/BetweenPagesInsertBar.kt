@@ -17,16 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import com.mato.syai.presentation.bottomnavigation.Circle
-import com.mato.syai.presentation.bottomnavigation.getRenderEffect
 import com.mato.syai.presentation.bottomnavigation.transform
 
 @Composable
@@ -50,25 +45,20 @@ internal fun BetweenPagesInsertBar(
     BoxWithConstraints(Modifier.fillMaxWidth().height(lerp(48.dp, 160.dp, morph)).bringIntoViewRequester(requester),
         contentAlignment = Alignment.BottomCenter) {
         val spread = minOf(maxWidth * .30f, 105.dp)
-        val origin = 28.dp
         fun travel(index: Int) = FastOutSlowInEasing.transform(.1f * index, .8f + .1f * index, progress)
         fun x(index: Int) = spread * (index - 1) * travel(index)
         fun y(index: Int) = (if (index == 1) 88.dp else 72.dp) * travel(index)
         if (progress > 0f) {
-            val effect = remember { getRenderEffect().asComposeRenderEffect() }
-            val primary = colors.primary
-            Canvas(Modifier.fillMaxSize().graphicsLayer { renderEffect = effect }) {
-                for (i in 0..2) {
-                    val dx = x(i).toPx() * if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
-                    drawCircle(primary, 28.dp.toPx(), Offset(center.x + dx, size.height - origin.toPx() - y(i).toPx()))
-                }
-            }
             for (i in 0..2) {
                 val opacity = LinearEasing.transform(.2f + i * .1f, .7f + i * .1f, progress)
                 val label = when (i) { 0 -> "A4"; 1 -> "A3"; else -> "Custom" }
                 Box(
                     Modifier.offset(x = x(i), y = -y(i)).size(56.dp)
-                        .graphicsLayer { alpha = opacity }
+                        .graphicsLayer {
+                            alpha = opacity
+                            scaleX = .5f + .5f * opacity
+                            scaleY = scaleX
+                        }
                         .clip(CircleShape).background(colors.primary)
                         .then(if (expanded && opacity > .5f) Modifier.clickable(role = Role.Button, onClick =
                             when (i) { 0 -> onAddA4; 1 -> onAddA3; else -> onAddCustom }) else Modifier),
@@ -81,7 +71,14 @@ internal fun BetweenPagesInsertBar(
             contentAlignment = Alignment.Center) {
             Spacer(Modifier.fillMaxWidth().height(lerp(28.dp, 56.dp, morph)).clip(CircleShape)
                 .background(colors.primaryContainer.copy(alpha = 1f - morph)))
-            if (pulse > 0f && pulse < 1f) Circle(colors.primaryContainer, pulse)
+            if (pulse > 0f && pulse < 1f) {
+                Canvas(Modifier.size(48.dp)) {
+                    val stroke = 2.dp.toPx()
+                    drawCircle(colors.primary.copy(alpha = 1f - pulse),
+                        radius = (size.minDimension - stroke) * (.5f + .5f * pulse) / 2f,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                }
+            }
             Icon(Icons.Default.Add, if (expanded) "Close page sizes" else "Insert page",
                 Modifier.size(24.dp).rotate(225f * FastOutSlowInEasing.transform(.35f, .65f, progress)),
                 tint = lerp(colors.onPrimaryContainer, colors.onSurface, morph))

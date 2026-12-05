@@ -1,5 +1,12 @@
 package com.mato.syai
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -43,6 +50,27 @@ class PageSizeAnimationTest {
         capture("home-fab-open")
     }
 
+    @Test fun expandedSizesAreVisibleBetweenScrollablePages() {
+        compose.setContent {
+            AppTheme {
+                var expanded by remember { mutableStateOf(false) }
+                LazyColumn(Modifier.height(300.dp).testTag("pages")) {
+                    item {
+                        Spacer(Modifier.fillMaxWidth().height(245.dp).background(Color.White))
+                        BetweenPagesInsertBar(expanded, { expanded = true }, { expanded = false }, {}, {}, {})
+                    }
+                    item { Spacer(Modifier.fillMaxWidth().height(245.dp).background(Color.White)) }
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Insert page").performClick()
+        listOf("A4", "A3", "Custom").forEach {
+            compose.onNodeWithText(it).assertHeightIsAtLeast(56.dp).assertWidthIsAtLeast(56.dp)
+        }
+        compose.onNodeWithContentDescription("Close page sizes").assertIsDisplayed()
+        capture("page-fab-between-pages")
+    }
+
     @Test fun singleTapOpensSizesAndEachChoiceFiresOnce() {
         val choices = mutableListOf<String>()
         compose.setContent {
@@ -67,6 +95,7 @@ class PageSizeAnimationTest {
         assertEquals(listOf("A4", "A3", "Custom"), choices)
         compose.onNodeWithContentDescription("Insert page").performClick()
         compose.mainClock.advanceTimeBy(480)
+        capture("page-fab-mid")
         compose.onNodeWithContentDescription("Close page sizes").performClick()
         compose.mainClock.advanceTimeBy(1100)
         compose.onNodeWithContentDescription("Insert page").assertIsDisplayed()

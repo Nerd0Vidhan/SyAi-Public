@@ -59,7 +59,7 @@ fun HoveringTextToolbar(
 
             val keepCanvasFocusModifier = Modifier.focusProperties { canFocus = false }
 
-            ToolbarIcon(Icons.Default.Remove, true, modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.Remove, "Decrease font size", true, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(fontSize = (style.fontSize - 1f).coerceIn(8f, 100f)))
             }
             Spacer(modifier=Modifier.width(6.dp))
@@ -90,7 +90,7 @@ fun HoveringTextToolbar(
                 }
             }
             Spacer(modifier=Modifier.width(6.dp))
-            ToolbarIcon(Icons.Default.Add, true, modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.Add, "Increase font size", true, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(fontSize = (style.fontSize + 1f).coerceIn(8f, 100f)))
             }
             Spacer(modifier=Modifier.width(6.dp))
@@ -110,29 +110,29 @@ fun HoveringTextToolbar(
 
             VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
-            ToolbarIcon(Icons.Default.FormatBold, style.isBold, modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatBold, "Bold", style.isBold, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(isBold = !style.isBold))
             }
 
-            ToolbarIcon(Icons.Default.FormatItalic, style.isItalic, modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatItalic, "Italic", style.isItalic, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(isItalic = !style.isItalic))
             }
 
-            ToolbarIcon(Icons.Default.FormatUnderlined, style.isUnderline, modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatUnderlined, "Underline", style.isUnderline, modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(isUnderline = !style.isUnderline))
             }
 
             VerticalDivider(modifier = Modifier.height(24.dp).width(2.dp), color = MaterialTheme.colorScheme.outlineVariant)
             
-            ToolbarIcon(Icons.Default.FormatAlignLeft, style.alignment == "LEFT", modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatAlignLeft, "Align left", style.alignment == "LEFT", modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(alignment = "LEFT"))
             }
 
-            ToolbarIcon(Icons.Default.FormatAlignCenter, style.alignment == "CENTER", modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatAlignCenter, "Align center", style.alignment == "CENTER", modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(alignment = "CENTER"))
             }
 
-            ToolbarIcon(Icons.Default.FormatAlignRight, style.alignment == "RIGHT", modifier = keepCanvasFocusModifier) {
+            ToolbarIcon(Icons.Default.FormatAlignRight, "Align right", style.alignment == "RIGHT", modifier = keepCanvasFocusModifier) {
                 onStyleChange(style.copy(alignment = "RIGHT"))
             }
 
